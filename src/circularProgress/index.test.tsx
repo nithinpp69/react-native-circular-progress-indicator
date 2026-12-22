@@ -84,6 +84,17 @@ describe('render circular progress', () => {
     expect(queryByTestId('progress-bar-value-suffix')).toBeDefined();
   });
 
+  it('should render progress-circle as a radius*2 square box', async () => {
+    const radius = 60;
+    const { getByTestId } = await render(
+      <CircularProgress value={50} radius={radius} />
+    );
+    const svg = getByTestId('progress-circle');
+    expect(svg.props.width).toBe(radius * 2);
+    expect(svg.props.height).toBe(radius * 2);
+    expect(svg.props.width).toBe(svg.props.height);
+  });
+
   it('should call onAnimationComplete function', async () => {
     jest.useFakeTimers();
     const onAnimationCompleted = jest.fn();

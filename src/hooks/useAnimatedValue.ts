@@ -12,8 +12,13 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { StrokeColorConfigType } from '../types';
 import { withPause } from '../utils/withPause';
-
-import useCircleValues from './useCircleValues';
+import {
+  getCircleRadius,
+  getCircumference,
+  getProgressFraction,
+  getStrokeDashoffset,
+  getStrokeWidth,
+} from '../utils/circleMath';
 
 export interface UseAnimatedValueProps {
   value: number;
@@ -42,7 +47,7 @@ export default function useAnimatedValue({
   initialValue = 0,
   radius = 60,
   maxValue = 100,
-  clockwise,
+  clockwise = true,
   startInPausedState,
   delay = 0,
   value,
@@ -59,11 +64,16 @@ export default function useAnimatedValue({
 }: UseAnimatedValueProps) {
   const paused = useSharedValue(<boolean>startInPausedState);
   const animatedValue = useSharedValue(initialValue);
-  const { circleCircumference } = useCircleValues({
-    radius,
-    activeStrokeWidth,
-    inActiveStrokeWidth,
-  });
+  const circleCircumference = useMemo(
+    () =>
+      getCircumference(
+        getCircleRadius(
+          radius,
+          getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)
+        )
+      ),
+    [radius, activeStrokeWidth, inActiveStrokeWidth]
+  );
 
   const pause = useCallback(() => {
     paused.value = true;
@@ -123,14 +133,17 @@ export default function useAnimatedValue({
   }, [sortedStrokeColors]);
 
   const animatedCircleProps = useAnimatedProps(() => {
-    let biggestValue: number = Math.max(initialValue, maxValue);
-    biggestValue = biggestValue <= 0 ? 1 : biggestValue;
-    const maxPercentage: number = clockwise
-      ? (100 * animatedValue.value) / biggestValue
-      : (100 * -animatedValue.value) / biggestValue;
+    const fraction = getProgressFraction(
+      animatedValue.value,
+      initialValue,
+      maxValue
+    );
     const config: Config = {
-      strokeDashoffset:
-        circleCircumference - (circleCircumference * maxPercentage) / 100,
+      strokeDashoffset: getStrokeDashoffset(
+        circleCircumference,
+        fraction,
+        clockwise
+      ),
     };
     const strokeColor =
       colors && values

@@ -2,8 +2,12 @@ import React, { useMemo } from 'react';
 import Svg, { G, Circle } from 'react-native-svg';
 import Animated from 'react-native-reanimated';
 
-import useCircleValues from '../../hooks/useCircleValues';
 import COLORS from '../../utils/colors';
+import {
+  getCircleRadius,
+  getCircumference,
+  getStrokeWidth,
+} from '../../utils/circleMath';
 import type { ProgressCircleProps } from '../../types';
 import CircleGradient from '../circleGradient';
 import DashedCircle from '../dashedCircle';
@@ -25,16 +29,18 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
   dashedStrokeConfig,
   animatedCircleProps,
 }: ProgressCircleProps) => {
-  const viewBox = useMemo(
-    () => radius + Math.max(activeStrokeWidth, inActiveStrokeWidth),
-    [radius, activeStrokeWidth, inActiveStrokeWidth]
+  const strokeWidth = useMemo(
+    () => getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth),
+    [activeStrokeWidth, inActiveStrokeWidth]
   );
-  const { inactiveCircleRadius, activeCircleRadius, circleCircumference } =
-    useCircleValues({
-      radius,
-      activeStrokeWidth,
-      inActiveStrokeWidth,
-    });
+  const circleRadius = useMemo(
+    () => getCircleRadius(radius, strokeWidth),
+    [radius, strokeWidth]
+  );
+  const circleCircumference = useMemo(
+    () => getCircumference(circleRadius),
+    [circleRadius]
+  );
 
   const maskId = useMemo(
     () =>
@@ -56,7 +62,7 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
       testID="progress-circle"
       width={radius * 2}
       height={radius * 2}
-      viewBox={`0 0 ${viewBox * 2} ${viewBox * 2}`}
+      viewBox={`0 0 ${radius * 2} ${radius * 2}`}
       style={styles.svg}>
       <CircleGradient
         activeStrokeColor={activeStrokeColor}
@@ -64,10 +70,8 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
       />
       <DashedCircle
         circleCircumference={circleCircumference}
-        inActiveStrokeWidth={inActiveStrokeWidth}
-        activeStrokeWidth={activeStrokeWidth}
-        inactiveCircleRadius={inactiveCircleRadius}
-        activeCircleRadius={activeCircleRadius}
+        strokeWidth={strokeWidth}
+        circleRadius={circleRadius}
         dashedStrokeConfig={dashedStrokeConfig}
       />
       <G mask={maskId}>
@@ -76,16 +80,17 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
           cy="50%"
           stroke={inActiveStrokeColor}
           strokeWidth={inActiveStrokeWidth}
-          r={inactiveCircleRadius}
+          r={circleRadius}
           fill={circleBackgroundColor}
           strokeOpacity={inActiveStrokeOpacity}
         />
         <AnimatedCircle
+          testID="progress-circle-active"
           cx="50%"
           cy="50%"
           stroke={strokeColor}
           strokeWidth={activeStrokeWidth}
-          r={activeCircleRadius}
+          r={circleRadius}
           fill={COLORS.TRANSPARENT}
           strokeDasharray={circleCircumference}
           strokeLinecap={strokeLinecap}

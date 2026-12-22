@@ -36,10 +36,8 @@ type CircleGradientProps = {
 
 interface DashedCircleProps {
   circleCircumference: number;
-  inActiveStrokeWidth: number;
-  activeStrokeWidth: number;
-  inactiveCircleRadius: number;
-  activeCircleRadius: number;
+  strokeWidth: number;
+  circleRadius: number;
   dashedStrokeConfig?: DashedStrokeConfigType;
 }
 

@@ -1,0 +1,342 @@
+import React, { createRef } from 'react';
+import { act, render, renderHook, screen } from '@testing-library/react-native';
+
+import CircularProgressBase from '../circularProgressBase';
+import type { ProgressRef } from '../types';
+import { getCircleRadius, getCircumference } from '../utils/circleMath';
+import { advance, getActiveDashoffset } from '../testUtils';
+import useAnimatedValue, {
+  type UseAnimatedValueProps,
+} from './useAnimatedValue';
+
+// radius 60, stroke 10 (defaults) -> drawn radius 55
+const C = getCircumference(getCircleRadius(60, 10));
+
+const expectOffset = (expected: number) => {
+  // within ~1% of the circumference: tolerates one 16ms frame of slack
+  // for mid-animation reads, exact enough for finished animations.
+  expect(Math.abs(getActiveDashoffset(screen) - expected)).toBeLessThan(
+    C * 0.01
+  );
+};
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('useAnimatedValue', () => {
+  it('reads real animated values (helper sanity check)', async () => {
+    await render(<CircularProgressBase value={50} duration={500} />);
+    expectOffset(C);
+    await advance(250);
+    expectOffset(C * 0.75);
+    await advance(350);
+    expectOffset(C / 2);
+  });
+
+  it('updates arc when value changes after mount', async () => {
+    await render(<CircularProgressBase value={50} duration={500} />);
+    await advance(600);
+    expectOffset(C * 0.5);
+    await screen.rerender(<CircularProgressBase value={75} duration={500} />);
+    await advance(600);
+    expectOffset(C * 0.25);
+  });
+
+  it('animates a value change from the current position', async () => {
+    await render(<CircularProgressBase value={50} duration={500} />);
+    await advance(600);
+    await screen.rerender(<CircularProgressBase value={100} duration={500} />);
+    await advance(250);
+    // halfway from 50 to 100 -> 75
+    expectOffset(C * 0.25);
+  });
+
+  it('recomputes arc when maxValue changes', async () => {
+    await render(
+      <CircularProgressBase value={50} maxValue={100} duration={500} />
+    );
+    await advance(600);
+    expectOffset(C * 0.5);
+    await screen.rerender(
+      <CircularProgressBase value={50} maxValue={200} duration={500} />
+    );
+    await advance(600);
+    expectOffset(C * 0.75);
+  });
+
+  it('respects clockwise change', async () => {
+    await render(<CircularProgressBase value={50} duration={500} />);
+    await advance(600);
+    await screen.rerender(
+      <CircularProgressBase value={50} clockwise={false} duration={500} />
+    );
+    await advance(600);
+    expectOffset(C * 1.5);
+  });
+
+  it('recomputes arc when stroke width changes the circumference', async () => {
+    await render(<CircularProgressBase value={50} duration={500} />);
+    await advance(600);
+    await screen.rerender(
+      <CircularProgressBase
+        value={50}
+        duration={500}
+        activeStrokeWidth={20}
+        inActiveStrokeWidth={20}
+      />
+    );
+    await advance(600);
+    const C20 = getCircumference(getCircleRadius(60, 20));
+    expectOffset(C20 * 0.5);
+  });
+
+  it('interrupted animation fires callback once', async () => {
+    const onAnimationComplete = jest.fn();
+    await render(
+      <CircularProgressBase
+        value={50}
+        duration={500}
+        onAnimationComplete={onAnimationComplete}
+      />
+    );
+    await advance(200);
+    await screen.rerender(
+      <CircularProgressBase
+        value={80}
+        duration={500}
+        onAnimationComplete={onAnimationComplete}
+      />
+    );
+    await advance(600);
+    expect(onAnimationComplete).toHaveBeenCalledTimes(1);
+    expectOffset(C * 0.2);
+  });
+
+  it('uses latest onAnimationComplete', async () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    await render(
+      <CircularProgressBase
+        value={50}
+        duration={500}
+        onAnimationComplete={first}
+      />
+    );
+    await advance(200);
+    await screen.rerender(
+      <CircularProgressBase
+        value={50}
+        duration={500}
+        onAnimationComplete={second}
+      />
+    );
+    await advance(600);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  it('value change while paused stays paused', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(
+      <CircularProgressBase
+        ref={ref}
+        value={50}
+        duration={500}
+        startInPausedState
+      />
+    );
+    await advance(600);
+    expectOffset(C);
+    await screen.rerender(
+      <CircularProgressBase
+        ref={ref}
+        value={80}
+        duration={500}
+        startInPausedState
+      />
+    );
+    await advance(600);
+    expectOffset(C);
+    await act(() => ref.current!.play());
+    await advance(600);
+    expectOffset(C * 0.2);
+  });
+
+  it('value change after pause() holds the current position', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(<CircularProgressBase ref={ref} value={50} duration={500} />);
+    await advance(600);
+    expectOffset(C * 0.5);
+    await act(() => ref.current!.pause());
+    await screen.rerender(
+      <CircularProgressBase ref={ref} value={80} duration={500} />
+    );
+    await advance(600);
+    expectOffset(C * 0.5);
+    await act(() => ref.current!.play());
+    await advance(250);
+    // halfway from 50 to 80 -> 65
+    expectOffset(C * 0.35);
+    await advance(350);
+    expectOffset(C * 0.2);
+  });
+
+  it('pause() mid-animation freezes, play() resumes the remaining time', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(<CircularProgressBase ref={ref} value={100} duration={500} />);
+    await advance(250);
+    expectOffset(C * 0.5);
+    await act(() => ref.current!.pause());
+    await advance(1000);
+    expectOffset(C * 0.5);
+    await act(() => ref.current!.play());
+    await advance(125);
+    expectOffset(C * 0.25);
+    await advance(200);
+    expectOffset(0);
+  });
+
+  it('reAnimate replays from initialValue to latest value', async () => {
+    const ref = createRef<ProgressRef>();
+    const onAnimationComplete = jest.fn();
+    await render(
+      <CircularProgressBase
+        ref={ref}
+        value={50}
+        delay={100}
+        duration={500}
+        onAnimationComplete={onAnimationComplete}
+      />
+    );
+    await advance(700);
+    await screen.rerender(
+      <CircularProgressBase
+        ref={ref}
+        value={80}
+        delay={100}
+        duration={500}
+        onAnimationComplete={onAnimationComplete}
+      />
+    );
+    await advance(700);
+    expectOffset(C * 0.2);
+    expect(onAnimationComplete).toHaveBeenCalledTimes(2);
+
+    await act(() => ref.current!.reAnimate());
+    await advance(16);
+    expectOffset(C);
+    // delay is applied again
+    await advance(80);
+    expectOffset(C);
+    await advance(600);
+    expectOffset(C * 0.2);
+    expect(onAnimationComplete).toHaveBeenCalledTimes(3);
+  });
+
+  it('reAnimate un-pauses', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(
+      <CircularProgressBase
+        ref={ref}
+        value={50}
+        duration={500}
+        startInPausedState
+      />
+    );
+    await advance(600);
+    expectOffset(C);
+    await act(() => ref.current!.reAnimate());
+    await advance(600);
+    expectOffset(C * 0.5);
+  });
+
+  it('initialValue change has no effect until reAnimate', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(
+      <CircularProgressBase
+        ref={ref}
+        value={50}
+        initialValue={0}
+        delay={100}
+        duration={500}
+      />
+    );
+    await advance(700);
+    await screen.rerender(
+      <CircularProgressBase
+        ref={ref}
+        value={50}
+        initialValue={200}
+        delay={100}
+        duration={500}
+      />
+    );
+    await advance(700);
+    // denominator still max(0, 100)
+    expectOffset(C * 0.5);
+    await act(() => ref.current!.reAnimate());
+    await advance(16);
+    // (still inside the delay) starts at the new initialValue (200), denominator max(200, 100)
+    expectOffset(0);
+    await advance(700);
+    expectOffset(C * 0.75);
+  });
+
+  it('ref is populated after mount', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(<CircularProgressBase ref={ref} value={50} />);
+    expect(typeof ref.current?.play).toBe('function');
+    expect(typeof ref.current?.pause).toBe('function');
+    expect(typeof ref.current?.reAnimate).toBe('function');
+  });
+
+  it('does not mutate the strokeColorConfig prop', async () => {
+    const strokeColorConfig = [
+      { color: '#00ff00', value: 100 },
+      { color: '#ff0000', value: 0 },
+    ];
+    await render(
+      <CircularProgressBase value={50} strokeColorConfig={strokeColorConfig} />
+    );
+    expect(strokeColorConfig.map(c => c.value)).toEqual([100, 0]);
+  });
+
+  // #122: a refresh that drops the value and restores it must end on the
+  // latest value, both for the arc and the progress text.
+  it('progress text follows rapid value changes', async () => {
+    const { result, rerender } = await renderHook(
+      (props: UseAnimatedValueProps) => useAnimatedValue(props),
+      { initialProps: { value: 60, duration: 500 } }
+    );
+    await advance(600);
+    expect(result.current.progressValue.value).toBe('60');
+    await rerender({ value: 0, duration: 500 });
+    await advance(100);
+    await rerender({ value: 60, duration: 500 });
+    await advance(600);
+    expect(result.current.progressValue.value).toBe('60');
+  });
+
+  it('progress text uses the latest progressFormatter', async () => {
+    const { result, rerender } = await renderHook(
+      (props: UseAnimatedValueProps) => useAnimatedValue(props),
+      { initialProps: { value: 60, duration: 500 } as UseAnimatedValueProps }
+    );
+    await advance(600);
+    await rerender({
+      value: 60,
+      duration: 500,
+      progressFormatter: (v: number) => {
+        'worklet';
+        return v.toFixed(1);
+      },
+    });
+    await advance(16);
+    expect(result.current.progressValue.value).toBe('60.0');
+  });
+});

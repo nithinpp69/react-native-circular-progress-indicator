@@ -55,8 +55,11 @@ export function withPause<T>(
       ) => {
         state.lastTimestamp = now;
         state.elapsed = 0;
-        state.current = 0;
         animation.onStart(animation, value, now, previousState);
+        // Start from the value being animated from (not 0, as redash did):
+        // otherwise an animation that starts paused, e.g. a new `value`
+        // arriving while paused, would render 0 until resumed.
+        state.current = animation.current ?? value;
       };
 
       const callback = (finished?: boolean): void => {

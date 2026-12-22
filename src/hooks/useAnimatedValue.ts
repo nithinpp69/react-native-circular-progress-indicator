@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Easing,
   interpolateColor,
@@ -43,6 +43,24 @@ type Config = {
   stroke?: string | number;
 };
 
+const defaultProgressFormatter = (v: number) => {
+  'worklet';
+
+  return Math.round(v);
+};
+
+/**
+ * Drives the progress animation.
+ *
+ * Every prop is reactive after mount (see "Behavior details" in the v5 spec):
+ * - a new `value` animates from the current animated position to the new
+ *   target over `duration`, with `delay` re-applied;
+ * - `onAnimationComplete` fires only when an animation reaches its target
+ *   (not when interrupted by a newer value) and always calls the latest prop;
+ * - while paused, a new `value` replaces the target but stays paused;
+ * - `reAnimate()` restarts from the current `initialValue`, un-paused.
+ *   `initialValue` changes have no effect until then.
+ */
 export default function useAnimatedValue({
   initialValue = 0,
   radius = 60,
@@ -52,18 +70,18 @@ export default function useAnimatedValue({
   delay = 0,
   value,
   duration,
-  onAnimationComplete = () => null,
+  onAnimationComplete,
   activeStrokeWidth = 10,
   inActiveStrokeWidth = 10,
-  progressFormatter = (v: number) => {
-    'worklet';
-
-    return Math.round(v);
-  },
+  progressFormatter = defaultProgressFormatter,
   strokeColorConfig = undefined,
 }: UseAnimatedValueProps) {
-  const paused = useSharedValue(<boolean>startInPausedState);
+  const paused = useSharedValue(!!startInPausedState);
   const animatedValue = useSharedValue(initialValue);
+  // The initialValue the current run started from. Only (re)set on mount and
+  // by reAnimate(), so a changed `initialValue` prop doesn't move the arc.
+  const startValue = useSharedValue(initialValue);
+
   const circleCircumference = useMemo(
     () =>
       getCircumference(
@@ -75,67 +93,83 @@ export default function useAnimatedValue({
     [radius, activeStrokeWidth, inActiveStrokeWidth]
   );
 
+  // Latest props for the stable imperative methods and the completion
+  // callback, so neither ever sees a stale closure.
+  const latest = useRef({ value, delay, duration, initialValue });
+  const onAnimationCompleteRef = useRef(onAnimationComplete);
+  useEffect(() => {
+    latest.current = { value, delay, duration, initialValue };
+    onAnimationCompleteRef.current = onAnimationComplete;
+  });
+
+  // Plain JS function with a stable identity; the worklet below hands it to
+  // scheduleOnRN, and it reads the latest callback on the RN thread.
+  const notifyAnimationComplete = useCallback(() => {
+    onAnimationCompleteRef.current?.();
+  }, []);
+
+  const animateTo = useCallback(
+    (toValue: number, delayMs: number, durationMs?: number) => {
+      animatedValue.set(
+        withPause(
+          withDelay(
+            delayMs,
+            withTiming(
+              toValue,
+              { duration: durationMs, easing: Easing.linear },
+              isFinished => {
+                if (isFinished) {
+                  scheduleOnRN(notifyAnimationComplete);
+                }
+              }
+            )
+          ),
+          paused
+        )
+      );
+    },
+    [animatedValue, paused, notifyAnimationComplete]
+  );
+
+  useEffect(() => {
+    animateTo(value, delay, duration);
+  }, [animateTo, value, delay, duration]);
+
   const pause = useCallback(() => {
-    paused.value = true;
+    paused.set(true);
   }, [paused]);
 
   const play = useCallback(() => {
-    paused.value = false;
+    paused.set(false);
   }, [paused]);
 
-  const resetAnimatedValue = useCallback(() => {
+  const reAnimate = useCallback(() => {
+    const current = latest.current;
     // reset the paused state to false regardless of the value of
     // startInPausedState, as calling reAnimate is expected to restart
     // the animation.
-    paused.value = false;
-    animatedValue.value = initialValue;
-  }, [animatedValue, initialValue, paused]);
+    paused.set(false);
+    startValue.set(current.initialValue);
+    animatedValue.set(current.initialValue);
+    animateTo(current.value, current.delay, current.duration);
+  }, [animateTo, animatedValue, paused, startValue]);
 
-  const animateValue = useCallback(() => {
-    animatedValue.value = withPause(
-      withDelay(
-        delay,
-        withTiming(value, { duration, easing: Easing.linear }, isFinished => {
-          if (isFinished) {
-            scheduleOnRN(onAnimationComplete);
-          }
-        })
-      ),
-      paused
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animatedValue, delay, duration, paused, value]);
-
-  const reAnimate = () => {
-    resetAnimatedValue();
-    animateValue();
-  };
-
-  const sortedStrokeColors = useMemo(() => {
+  const { colors, values } = useMemo(() => {
     if (!strokeColorConfig) {
-      return null;
+      return { colors: null, values: null };
     }
-    return strokeColorConfig.sort((a, b) => a.value - b.value);
+    // copy before sorting: never mutate the caller's prop
+    const sorted = [...strokeColorConfig].sort((a, b) => a.value - b.value);
+    return {
+      colors: sorted.map(item => item.color),
+      values: sorted.map(item => item.value),
+    };
   }, [strokeColorConfig]);
-
-  const colors = useMemo(() => {
-    if (!sortedStrokeColors) {
-      return null;
-    }
-    return sortedStrokeColors.map(item => item.color);
-  }, [sortedStrokeColors]);
-
-  const values = useMemo(() => {
-    if (!sortedStrokeColors) {
-      return null;
-    }
-    return sortedStrokeColors.map(item => item.value);
-  }, [sortedStrokeColors]);
 
   const animatedCircleProps = useAnimatedProps(() => {
     const fraction = getProgressFraction(
       animatedValue.value,
-      initialValue,
+      startValue.value,
       maxValue
     );
     const config: Config = {
@@ -153,12 +187,10 @@ export default function useAnimatedValue({
       config.stroke = strokeColor;
     }
     return config;
-  }, []);
+  }, [maxValue, clockwise, circleCircumference, colors, values]);
 
-  useEffect(() => {
-    animateValue();
-  }, [animateValue]);
-
+  // No deps array: on native Reanimated tracks the worklet's closure
+  // (including progressFormatter) itself and warns if deps are passed.
   const progressValue = useDerivedValue(() => {
     return `${progressFormatter(animatedValue.value)}`;
   });

@@ -9,6 +9,7 @@ import {
   getStrokeWidth,
 } from '../../utils/circleMath';
 import type { ProgressCircleProps } from '../../types';
+import useSvgId from '../../hooks/useSvgId';
 import CircleGradient from '../circleGradient';
 import DashedCircle from '../dashedCircle';
 
@@ -29,6 +30,9 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
   dashedStrokeConfig,
   animatedCircleProps,
 }: ProgressCircleProps) => {
+  const gradientId = useSvgId('cpi-grad-');
+  const maskId = useSvgId('cpi-mask-');
+
   const strokeWidth = useMemo(
     () => getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth),
     [activeStrokeWidth, inActiveStrokeWidth]
@@ -42,19 +46,20 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
     [circleRadius]
   );
 
-  const maskId = useMemo(
+  const maskUrl = useMemo(
     () =>
       dashedStrokeConfig &&
       dashedStrokeConfig?.count > 0 &&
       dashedStrokeConfig?.width > 0
-        ? 'url(#dashed-circle)'
+        ? `url(#${maskId})`
         : undefined,
-    [dashedStrokeConfig]
+    [dashedStrokeConfig, maskId]
   );
 
   const strokeColor = useMemo(
-    () => (activeStrokeSecondaryColor ? 'url(#grad)' : activeStrokeColor),
-    [activeStrokeSecondaryColor, activeStrokeColor]
+    () =>
+      activeStrokeSecondaryColor ? `url(#${gradientId})` : activeStrokeColor,
+    [activeStrokeSecondaryColor, activeStrokeColor, gradientId]
   );
 
   return (
@@ -65,16 +70,18 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
       viewBox={`0 0 ${radius * 2} ${radius * 2}`}
       style={styles.svg}>
       <CircleGradient
+        id={gradientId}
         activeStrokeColor={activeStrokeColor}
         activeStrokeSecondaryColor={activeStrokeSecondaryColor}
       />
       <DashedCircle
+        id={maskId}
         circleCircumference={circleCircumference}
         strokeWidth={strokeWidth}
         circleRadius={circleRadius}
         dashedStrokeConfig={dashedStrokeConfig}
       />
-      <G mask={maskId}>
+      <G mask={maskUrl}>
         <Circle
           cx="50%"
           cy="50%"

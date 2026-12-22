@@ -34,7 +34,24 @@ type CircleGradientProps = {
   activeStrokeSecondaryColor?: string | null;
 };
 
+interface CircleGradientComponentProps extends CircleGradientProps {
+  /**
+   * Unique svg element id for this instance's `<LinearGradient>`,
+   * generated per `CircularProgress` instance (see `useSvgId`) so
+   * multiple instances rendered in the same tree never share (or
+   * clobber) one another's gradient definition.
+   */
+  id: string;
+}
+
 interface DashedCircleProps {
+  /**
+   * Unique svg element id for this instance's `<Mask>`, generated per
+   * `CircularProgress` instance (see `useSvgId`) so multiple instances
+   * rendered in the same tree never share (or clobber) one another's
+   * dash mask.
+   */
+  id: string;
   circleCircumference: number;
   strokeWidth: number;
   circleRadius: number;
@@ -353,6 +370,7 @@ type ProgressRef = {
 
 export type {
   CircleGradientProps,
+  CircleGradientComponentProps,
   ProgressCircleProps,
   CircularProgressBaseProps,
   CircularProgressProps,

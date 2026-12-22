@@ -6,6 +6,7 @@ import { getDashArray } from '../../utils/circleMath';
 import type { DashedCircleProps } from '../../types';
 
 const DashedCircle: React.FC<DashedCircleProps> = ({
+  id,
   dashedStrokeConfig = { count: 0, width: 0 },
   circleCircumference,
   strokeWidth,
@@ -27,7 +28,7 @@ const DashedCircle: React.FC<DashedCircleProps> = ({
 
   return (
     <Defs>
-      <Mask id="dashed-circle">
+      <Mask id={id}>
         <Circle
           cx="50%"
           cy="50%"

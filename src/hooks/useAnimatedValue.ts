@@ -154,15 +154,21 @@ export default function useAnimatedValue({
     animateTo(current.value, current.delay, current.duration);
   }, [animateTo, animatedValue, paused, startValue]);
 
-  const { colors, values } = useMemo(() => {
-    if (!strokeColorConfig) {
-      return { colors: null, values: null };
+  const { colors, values, staticColor } = useMemo(() => {
+    if (!strokeColorConfig || strokeColorConfig.length === 0) {
+      return { colors: null, values: null, staticColor: undefined };
     }
     // copy before sorting: never mutate the caller's prop
     const sorted = [...strokeColorConfig].sort((a, b) => a.value - b.value);
+    // interpolateColor needs at least two stops; with a single entry just
+    // use its color as a static stroke instead.
+    if (sorted.length === 1) {
+      return { colors: null, values: null, staticColor: sorted[0].color };
+    }
     return {
       colors: sorted.map(item => item.color),
       values: sorted.map(item => item.value),
+      staticColor: undefined,
     };
   }, [strokeColorConfig]);
 
@@ -180,14 +186,15 @@ export default function useAnimatedValue({
       ),
     };
     const strokeColor =
-      colors && values
+      staticColor ??
+      (colors && values
         ? interpolateColor(animatedValue.value, values, colors)
-        : undefined;
+        : undefined);
     if (strokeColor) {
       config.stroke = strokeColor;
     }
     return config;
-  }, [maxValue, clockwise, circleCircumference, colors, values]);
+  }, [maxValue, clockwise, circleCircumference, colors, values, staticColor]);
 
   // No deps array: on native Reanimated tracks the worklet's closure
   // (including progressFormatter) itself and warns if deps are passed.

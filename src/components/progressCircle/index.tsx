@@ -89,7 +89,13 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
           fill={COLORS.TRANSPARENT}
           strokeDasharray={circleCircumference}
           strokeLinecap={strokeLinecap}
-          animatedProps={animatedCircleProps}
+          // Reanimated 4's AnimatedComponent prop types expect its newer
+          // CSS-animation-flavoured `animatedProps` shape; the plain object
+          // returned by `useAnimatedProps` (and threaded through our own
+          // `AnimatedProps<CircleProps>` prop contract) is handled correctly
+          // at runtime but doesn't structurally match that type.
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          animatedProps={animatedCircleProps as any}
         />
       </G>
     </Svg>

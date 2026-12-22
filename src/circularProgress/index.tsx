@@ -136,10 +136,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
           />
         </View>
         <View
-          style={[
-            StyleSheet.absoluteFillObject,
-            styles(styleProps).valueContainer,
-          ]}>
+          style={[StyleSheet.absoluteFill, styles(styleProps).valueContainer]}>
           {showProgressValue && (
             <View style={styles(styleProps).valueContainerRow}>
               {!!valuePrefix && (

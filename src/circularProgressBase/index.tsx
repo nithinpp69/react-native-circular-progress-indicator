@@ -81,10 +81,7 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
           />
         </View>
         <View
-          style={[
-            StyleSheet.absoluteFillObject,
-            styles(styleProps).valueContainer,
-          ]}>
+          style={[StyleSheet.absoluteFill, styles(styleProps).valueContainer]}>
           {children}
         </View>
       </View>

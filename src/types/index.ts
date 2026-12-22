@@ -1,7 +1,6 @@
 import type React from 'react';
 import type { TextInputProps, TextStyle } from 'react-native';
-import type { AnimateProps } from 'react-native-reanimated';
-import type Animated from 'react-native-reanimated';
+import type { AnimatedProps, SharedValue } from 'react-native-reanimated';
 import type { CircleProps } from 'react-native-svg';
 
 type StrokeLineCapType = 'butt' | 'round' | 'square';
@@ -117,7 +116,7 @@ interface BaseProgressCircleProps extends CircleGradientProps {
 }
 
 interface ProgressCircleProps extends BaseProgressCircleProps {
-  animatedCircleProps: AnimateProps<CircleProps>;
+  animatedCircleProps: AnimatedProps<CircleProps>;
 }
 
 interface BaseCircularProgressProps extends BaseProgressCircleProps {
@@ -302,7 +301,6 @@ interface CircularProgressProps extends BaseCircularProgressProps {
    * Make sure to define it as a worklet function.
    * https://docs.swmansion.com/react-native-reanimated/docs/2.2.0/worklets/
    */
-  // eslint-disable-next-line no-unused-vars
   progressFormatter?: (v: number) => number | string;
   /**
    * specifies whether fonts should scale to respect Text Size
@@ -335,8 +333,8 @@ type ProgressValueProps = {
   progressValueColor?: string;
   progressValueStyle?: TextStyle;
   progressValueFontSize?: number;
-  progressValue: Animated.SharedValue<string>;
-  animatedTextProps: AnimateProps<TextInputProps>;
+  progressValue: SharedValue<string>;
+  animatedTextProps: AnimatedProps<TextInputProps>;
   allowFontScaling?: boolean;
 };
 

@@ -12,7 +12,6 @@ import type { ProgressValueProps } from '../../types';
 
 import styles from './styles';
 
-Animated.addWhitelistedNativeProps({ text: true });
 const AnimatedInput = Animated.createAnimatedComponent(TextInput);
 
 const ProgressValue: React.FC<ProgressValueProps> = ({
@@ -73,7 +72,13 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
         progressValueStyle,
         styles(styleProps).fromProps,
       ]}
-      animatedProps={animatedTextProps}
+      // Reanimated 4's AnimatedComponent prop types expect its newer
+      // CSS-animation-flavoured `animatedProps` shape; the plain object
+      // returned by `useAnimatedProps` (and threaded through our own
+      // `AnimatedProps<TextInputProps>` prop contract) is handled correctly
+      // at runtime but doesn't structurally match that type.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      animatedProps={animatedTextProps as any}
       allowFontScaling={allowFontScaling}
     />
   );

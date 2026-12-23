@@ -43,7 +43,8 @@
     "example": "yarn workspace example start",
     "example:ios": "yarn workspace example ios",
     "example:android": "yarn workspace example android",
-    "example:web": "yarn workspace example web"
+    "example:web": "yarn workspace example web",
+    "test:coverage": "jest --coverage"
   },
   "repository": {
     "name": "GitHub",
@@ -162,7 +163,21 @@
     "resolver": "react-native-reanimated/jest/resolver",
     "transformIgnorePatterns": [
       "node_modules/(?!(react-native|@react-native|react-native-reanimated|react-native-worklets|react-native-svg)/)"
-    ]
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/*.test.{ts,tsx}",
+      "!src/testUtils.ts",
+      "!src/types/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
+    }
   },
   "packageManager": "yarn@4.19.0"
 }

@@ -452,3 +452,37 @@ describe('useAnimatedValue', () => {
     expect(screen.getByTestId('settled').props.text).toBe('60');
   });
 });
+
+describe('CircularProgress imperative ref', () => {
+  it('exposes play, pause and reAnimate that drive the arc', async () => {
+    const ref = createRef<ProgressRef>();
+    await render(
+      <CircularProgress
+        ref={ref}
+        value={50}
+        duration={500}
+        startInPausedState
+      />
+    );
+    await advance(600);
+    expectOffset(C);
+
+    await act(() => ref.current!.play());
+    await advance(250);
+    await act(() => ref.current!.pause());
+    const pausedAt = getActiveDashoffset(screen);
+    expect(pausedAt).toBeLessThan(C);
+    await advance(600);
+    expectOffset(pausedAt);
+
+    await act(() => ref.current!.play());
+    await advance(600);
+    expectOffset(C * 0.5);
+
+    await act(() => ref.current!.reAnimate());
+    await advance(16);
+    expect(getActiveDashoffset(screen)).toBeGreaterThan(C * 0.9);
+    await advance(600);
+    expectOffset(C * 0.5);
+  });
+});

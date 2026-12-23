@@ -2,8 +2,10 @@ import React, { forwardRef, useImperativeHandle, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import ProgressCircle from '../components/progressCircle';
+import ProgressThumb from '../components/progressThumb';
 import useAnimatedValue from '../hooks/useAnimatedValue';
 import COLORS from '../utils/colors';
+import { getCircleRadius, getStrokeWidth } from '../utils/circleMath';
 import type { CircularProgressBaseProps, ProgressRef } from '../types';
 
 import styles from './styles';
@@ -29,16 +31,27 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
       clockwise = true,
       startInPausedState = false,
       rotation = 0,
+      arcSweepAngle = 360,
       dashedStrokeConfig = { count: 0, width: 0 },
       strokeColorConfig = undefined,
+      thumbConfig,
+      renderThumb,
       children,
     } = props;
 
-    const { animatedCircleProps, play, pause, reAnimate } = useAnimatedValue({
+    const {
+      animatedCircleProps,
+      progressFraction,
+      animatedStrokeColor,
+      play,
+      pause,
+      reAnimate,
+    } = useAnimatedValue({
       initialValue,
       radius,
       maxValue,
       clockwise,
+      arcSweepAngle,
       startInPausedState,
       delay,
       value,
@@ -63,9 +76,11 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
       [radius, rotation]
     );
 
+    const computedStyles = useMemo(() => styles(styleProps), [styleProps]);
+
     return (
-      <View style={styles(styleProps).container} testID="progress-bar">
-        <View style={styles(styleProps).rotatingContainer}>
+      <View style={computedStyles.container} testID="progress-bar">
+        <View style={computedStyles.rotatingContainer}>
           <ProgressCircle
             circleBackgroundColor={circleBackgroundColor}
             radius={radius}
@@ -78,13 +93,31 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
             inActiveStrokeOpacity={inActiveStrokeOpacity}
             animatedCircleProps={animatedCircleProps}
             dashedStrokeConfig={dashedStrokeConfig}
+            arcSweepAngle={arcSweepAngle}
+            clockwise={clockwise}
           />
         </View>
+        {(thumbConfig || renderThumb) && (
+          <ProgressThumb
+            progressFraction={progressFraction}
+            animatedStrokeColor={animatedStrokeColor}
+            radius={radius}
+            circleRadius={getCircleRadius(
+              radius,
+              getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)
+            )}
+            strokeWidth={getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)}
+            clockwise={clockwise}
+            rotation={rotation}
+            arcSweepAngle={arcSweepAngle}
+            activeStrokeColor={activeStrokeColor}
+            thumbConfig={thumbConfig}
+            renderThumb={renderThumb}
+          />
+        )}
         <View
-          style={[
-            StyleSheet.absoluteFillObject,
-            styles(styleProps).valueContainer,
-          ]}>
+          testID="progress-value-container"
+          style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>
           {children}
         </View>
       </View>

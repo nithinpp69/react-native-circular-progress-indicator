@@ -1,21 +1,17 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "module": "commonjs",
+    "module": "esnext",
     "lib": ["esnext"],
     "allowJs": true,
-    "jsx": "react-native",
-    "noEmit": false,
+    "jsx": "react-jsx",
+    "noEmit": true,
     "isolatedModules": true,
     "strict": true,
     "noImplicitAny": false,
-    "moduleResolution": "node",
-    "baseUrl": ".",
-    "paths": {
-      "@src/*": [
-        "src/*"
-      ],
-    },
+    "moduleResolution": "bundler",
+    "types": ["jest"],
+    "rootDir": "./src",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -25,7 +21,7 @@
   "exclude": [
     "node_modules",
     "babel.config.js",
-    "metro.config.js",
+    "metro.config.js"
   ],
   "include": ["src"]
 }

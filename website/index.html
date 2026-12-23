@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>React Native Circular Progress Indicator</title>
+<meta name="description" content="Animated, fully customizable circular progress rings for React Native. Built on Reanimated 4 and react-native-svg." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='10' stroke='%23232a3d' stroke-width='4' fill='none'/%3E%3Ccircle cx='13' cy='13' r='10' stroke='%232ef2a0' stroke-width='4' fill='none' stroke-linecap='round' stroke-dasharray='63' stroke-dashoffset='18' transform='rotate(-90 13 13)'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0d14;
+    --bg-2: #0f121c;
+    --card: #151927;
+    --border: #232a3d;
+    --raised: #1a1e2b;
+    --raised-2: #2c3245;
+    --text: #f2f4ff;
+    --dim: #8a93b2;
+    --accent: #7c6bff;
+    --green: #2ef2a0;
+    --pink: #ff4fd8;
+    --blue: #3ab8ff;
+    --orange: #ffb347;
+    --yellow: #ffd43b;
+    --code-bg: #05060a;
+    --radius: 18px;
+    --sidebar: 248px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.65 Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+  :not(pre) > code {
+    background: var(--raised);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.86em;
+    color: #c9d2ff;
+  }
+
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: sticky; top: 0; align-self: flex-start;
+    width: var(--sidebar); height: 100vh; flex-shrink: 0;
+    padding: 28px 18px; border-right: 1px solid var(--border);
+    background: var(--bg-2); overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 15px; color: var(--text); margin-bottom: 26px; }
+  .brand svg { flex-shrink: 0; }
+  .nav a {
+    display: block; padding: 6px 10px; border-radius: 8px;
+    color: var(--dim); font-weight: 500; font-size: 14px;
+  }
+  .nav a:hover { color: var(--text); background: var(--raised); text-decoration: none; }
+  .nav a.active { color: var(--text); background: var(--raised-2); }
+  .nav .sub a { padding-left: 22px; font-size: 13px; }
+  .nav-label { color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin: 18px 10px 6px; }
+  .sidebar .version { margin-top: 26px; font-size: 12px; color: var(--dim); padding: 0 10px; }
+
+  main { flex: 1; min-width: 0; padding: 0 48px 96px; max-width: 1080px; }
+  section { padding-top: 56px; }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 14px; }
+  h2 { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+  h3 { font-size: 18px; font-weight: 700; margin-top: 28px; }
+  p { margin: 0 0 14px; color: #cfd5ee; }
+  .lead { color: var(--dim); font-size: 16px; max-width: 680px; }
+
+  /* Hero */
+  .hero { padding-top: 64px; text-align: center; }
+  .hero h1 {
+    font-size: clamp(34px, 5vw, 54px); font-weight: 800; letter-spacing: -.02em;
+    background: linear-gradient(90deg, var(--green), var(--blue) 40%, var(--accent) 70%, var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .lead { margin: 0 auto 24px; }
+  .hero-stage {
+    position: relative; margin: 30px auto 26px; max-width: 760px; height: 260px;
+    border-radius: 28px; border: 1px solid var(--border);
+    background: radial-gradient(60% 80% at 50% 30%, rgba(124,107,255,.16), transparent 70%), var(--card);
+    overflow: hidden;
+  }
+  .hero-stage::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    box-shadow: inset 0 0 80px rgba(46,242,160,.06);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+    border-radius: 12px; font-weight: 700; font-size: 14px; border: 1px solid var(--border);
+    background: var(--raised); color: var(--text); cursor: pointer;
+  }
+  .btn:hover { background: var(--raised-2); text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: transparent; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .install-line {
+    display: inline-flex; align-items: center; gap: 12px; margin: 22px auto 0;
+    padding: 10px 12px 10px 16px; border-radius: 12px; background: var(--code-bg);
+    border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #c9d2ff;
+    max-width: 100%; overflow-x: auto; white-space: nowrap;
+  }
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .badges img { height: 20px; }
+
+  /* Frames */
+  iframe.demo { display: block; width: 100%; border: 0; background: transparent; }
+
+  /* Feature grid */
+  .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+  .feature { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .feature b { display: block; margin-bottom: 4px; }
+  .feature span { color: var(--dim); font-size: 13.5px; }
+
+  /* Code */
+  .code {
+    position: relative; background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 14px; margin: 12px 0 18px;
+  }
+  .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: #c9d2ff; }
+  .copy {
+    position: absolute; top: 8px; right: 8px; padding: 4px 10px; font-size: 12px; font-weight: 700;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--raised); color: var(--dim); cursor: pointer;
+    opacity: 0; transition: opacity .15s;
+  }
+  .code:hover .copy, .copy:focus { opacity: 1; }
+  .copy.done { color: var(--green); opacity: 1; }
+  .tok-k { color: #ff7ab8; } .tok-s { color: #2ef2a0; } .tok-n { color: #ffb347; }
+  .tok-c { color: #5d6788; font-style: italic; } .tok-t { color: #3ab8ff; } .tok-a { color: #c9b8ff; }
+
+  .tabs { display: inline-flex; gap: 4px; background: var(--raised); padding: 4px; border-radius: 12px; margin-top: 6px; }
+  .tabs button {
+    border: 0; background: transparent; color: var(--dim); font: 600 13px Inter, sans-serif;
+    padding: 7px 14px; border-radius: 9px; cursor: pointer;
+  }
+  .tabs button.on { background: var(--raised-2); color: var(--text); }
+  .tab-panel { display: none; } .tab-panel.on { display: block; }
+
+  /* Recipes */
+  .recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 18px; }
+  .recipe { background: var(--card); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+  .recipe .stage { height: 210px; background: radial-gradient(70% 70% at 50% 40%, rgba(124,107,255,.10), transparent 70%); position: relative; }
+  .recipe .stage .tap { position: absolute; right: 12px; bottom: 10px; font-size: 11px; color: var(--dim); pointer-events: none; }
+  .recipe .body { padding: 14px 16px 16px; border-top: 1px solid var(--border); flex: 1; }
+  .recipe h4 { margin: 0 0 4px; font-size: 15px; }
+  .recipe p { font-size: 13.5px; color: var(--dim); margin-bottom: 8px; }
+  .recipe details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px; list-style: none; }
+  .recipe details summary::-webkit-details-marker { display: none; }
+  .recipe details summary::before { content: '▸ '; }
+  .recipe details[open] summary::before { content: '▾ '; }
+  .recipe .code { margin-bottom: 0; }
+
+  /* Playground */
+  .playground-frame {
+    margin-top: 18px; border-radius: 28px; border: 1px solid var(--border); overflow: hidden;
+    background: var(--bg); flex: 0 0 420px; max-width: 100%; height: 880px; box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  .playground-wrap { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .playground-notes { flex: 1; min-width: 260px; padding-top: 18px; }
+  .playground-notes li { margin-bottom: 8px; color: #cfd5ee; }
+
+  /* Props */
+  .props-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
+  .prop-demo {
+    position: sticky; top: 24px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 22px; overflow: hidden;
+  }
+  .prop-demo iframe { height: 230px; }
+  .prop-demo .caption { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--dim); min-height: 66px; }
+  .prop-demo .caption code { font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 22px; font-size: 13.5px; }
+  th { text-align: left; color: var(--dim); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; color: #cfd5ee; }
+  td:first-child { white-space: nowrap; }
+  td:nth-child(2), td:nth-child(3) { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #c9d2ff; }
+  tr[data-demo] { cursor: pointer; transition: background .12s; }
+  tr[data-demo]:hover { background: rgba(124,107,255,.07); }
+  tr[data-demo].on { background: rgba(124,107,255,.14); }
+  tr[data-demo] td:first-child::after { content: ' ◉'; color: var(--accent); font-size: 10px; opacity: .55; }
+  .callout {
+    border: 1px solid rgba(124,107,255,.35); background: rgba(124,107,255,.08); border-radius: 14px;
+    padding: 12px 16px; margin: 16px 0; font-size: 14px; color: #d8dcf5;
+  }
+  .callout.warn { border-color: rgba(255,179,71,.4); background: rgba(255,179,71,.07); }
+
+  /* Ref methods */
+  .ref-demo { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px; margin-top: 14px; }
+  .ref-demo iframe { width: 220px; height: 200px; flex-shrink: 0; }
+  .ref-demo .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  footer { margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--dim); font-size: 13px; }
+
+  /* Mobile */
+  .menu-btn { display: none; }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; z-index: 10; transform: translateX(-100%); transition: transform .2s; }
+    .sidebar.open { transform: none; box-shadow: 20px 0 60px rgba(0,0,0,.5); }
+    .menu-btn {
+      display: inline-flex; position: fixed; top: 12px; left: 12px; z-index: 11;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--raised); color: var(--text); font-weight: 700;
+    }
+    main { padding: 0 18px 80px; }
+    .props-wrap { grid-template-columns: 1fr; }
+    .prop-demo { position: static; }
+    .hero-stage { height: 520px; }
+  }
+</style>
+</head>
+<body>
+<button class="menu-btn" aria-label="Open navigation" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Menu</button>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ef2a0"/><stop offset="1" stop-color="#7c6bff"/></linearGradient></defs><circle cx="13" cy="13" r="10" stroke="#232a3d" stroke-width="4" fill="none"/><circle cx="13" cy="13" r="10" stroke="url(#lg)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="63" stroke-dashoffset="18" transform="rotate(-90 13 13)"/></svg>
+      Circular Progress
+    </a>
+    <nav class="nav">
+      <a href="#top">Introduction</a>
+      <a href="#install">Installation</a>
+      <a href="#quick-start">Quick start</a>
+      <a href="#recipes">Recipes</a>
+      <a href="#playground">Playground</a>
+      <a href="#static">Static rings</a>
+      <div class="nav-label">API</div>
+      <a href="#props">Props</a>
+      <div class="sub">
+        <a href="#props-base">CircularProgressBase</a>
+        <a href="#props-progress">CircularProgress</a>
+      </div>
+      <a href="#ref">Ref methods</a>
+      <a href="#types">Types</a>
+      <div class="nav-label">More</div>
+      <a href="#migration">Migrating from v4</a>
+      <a href="https://github.com/nithinpp69/react-native-circular-progress-indicator">GitHub ↗</a>
+      <a href="https://www.npmjs.com/package/react-native-circular-progress-indicator">npm ↗</a>
+    </nav>
+    <div class="version">v5 · MIT</div>
+  </aside>
+
+  <main>
+    <section class="hero" id="top">
+      <h1>React Native<br />Circular Progress Indicator</h1>
+      <p class="lead">Animated, fully customizable circular progress rings for React Native. Built on Reanimated 4 and react-native-svg. Runs on iOS, Android and Web.</p>
+      <div class="actions">
+        <a class="btn primary" href="#install">Get started</a>
+        <a class="btn" href="#playground">Open the playground</a>
+        <a class="btn" href="https://github.com/nithinpp69/react-native-circular-progress-indicator">★ GitHub</a>
+      </div>
+      <div class="hero-stage">
+        <iframe class="demo" style="height:100%" src="app/?view=hero" title="Animated rings" loading="eager"></iframe>
+      </div>
+      <div class="install-line"><span>npx expo install react-native-circular-progress-indicator</span><button class="copy done" style="position:static;opacity:1;color:var(--dim)" data-copy="npx expo install react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg">Copy</button></div>
+      <div class="badges">
+        <img alt="npm version" src="https://img.shields.io/npm/v/react-native-circular-progress-indicator.svg?style=flat-square&color=7c6bff" />
+        <img alt="npm downloads" src="https://img.shields.io/npm/dt/react-native-circular-progress-indicator.svg?style=flat-square&color=2ef2a0" />
+        <img alt="platforms" src="https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20Web-3ab8ff?style=flat-square" />
+        <img alt="license" src="https://img.shields.io/npm/l/react-native-circular-progress-indicator.svg?style=flat-square&color=ff4fd8" />
+      </div>
+      <div class="features" style="text-align:left">
+        <div class="feature"><b>🎞️ UI-thread animations</b><span>Smooth at 60fps, with <code>play</code> / <code>pause</code> / <code>reAnimate</code>.</span></div>
+        <div class="feature"><b>🌈 Gradients &amp; dashes</b><span>Two-color strokes, dashed rings, and colors that change with the value.</span></div>
+        <div class="feature"><b>🔤 Rich labels</b><span>Title, subtitle, prefix/suffix and a custom formatter for timers, decimals and units.</span></div>
+        <div class="feature"><b>📋 Static rings for lists</b><span><code>StaticCircularProgress</code> renders without any animation cost.</span></div>
+        <div class="feature"><b>🌗 Gauges &amp; half rings</b><span>Any arc from 0&ndash;360&deg; with <code>arcSweepAngle</code>.</span></div>
+        <div class="feature"><b>🎯 Thumb at the tip</b><span>A knob or your own icon riding the end of the arc.</span></div>
+        <div class="feature"><b>🧩 Your own content</b><span><code>CircularProgressBase</code> renders any children, including nested rings.</span></div>
+        <div class="feature"><b>🔁 Live props</b><span><code>value</code>, <code>maxValue</code>, colors and widths update after mount.</span></div>
+        <div class="feature"><b>📏 Typed &amp; tested</b><span>TypeScript types included, 100% test coverage.</span></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <div class="callout warn"><b>v5 requires the New Architecture.</b> Apps on the old architecture should stay on <code>react-native-circular-progress-indicator@^4</code>. Upgrading? See <a href="#migration">Migrating from v4</a>.</div>
+      <table>
+        <thead><tr><th>Peer dependency</th><th>Minimum</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>react</td><td>19.0.0</td><td></td></tr>
+          <tr><td>react-native</td><td>0.79.0</td><td style="font-family:Inter;color:var(--dim)">New Architecture enabled</td></tr>
+          <tr><td>react-native-reanimated</td><td>4.1.0</td><td></td></tr>
+          <tr><td>react-native-worklets</td><td>0.5.0</td><td style="font-family:Inter;color:var(--dim)">Reanimated 4's own peer</td></tr>
+          <tr><td>react-native-svg</td><td>15.0.0</td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="expo">Expo</button>
+        <button data-tab="bare">Bare React Native</button>
+      </div>
+      <div class="tab-panel on" data-panel="expo">
+        <div class="code"><pre class="sh">npx expo install react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg</pre></div>
+        <p><code>babel-preset-expo</code> already configures the worklets Babel plugin, so no extra setup is needed.</p>
+      </div>
+      <div class="tab-panel" data-panel="bare">
+        <div class="code"><pre class="sh">yarn add react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg</pre></div>
+        <p>Add the worklets Babel plugin to <code>babel.config.js</code>:</p>
+        <div class="code"><pre class="js">module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};</pre></div>
+        <p>Then install pods: <code>cd ios &amp;&amp; pod install</code>. See the <a href="https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/">Reanimated</a> and <a href="https://www.npmjs.com/package/react-native-svg#installation">react-native-svg</a> guides for any extra native setup.</p>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <h2>Quick start</h2>
+      <div class="code"><pre class="js">import CircularProgress from 'react-native-circular-progress-indicator';
+
+export default function Example() {
+  return &lt;CircularProgress value={70} /&gt;;
+}</pre></div>
+    </section>
+
+    <section id="recipes">
+      <h2>Recipes</h2>
+      <p class="lead">Every ring here is the real library running in your browser. Tap a ring to replay it.</p>
+      <div class="recipes">
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Basic" src="app/?view=recipe&amp;name=default&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Basic</h4><p>A value and two colors.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={70}
+  duration={1400}
+  activeStrokeColor="#2ef2a0"
+  inActiveStrokeColor="#232a3d"
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Gradient" src="app/?view=recipe&amp;name=gradient&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Gradient with a suffix</h4><p><code>activeStrokeSecondaryColor</code> blends into <code>activeStrokeColor</code>. Colors with alpha work too.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={82}
+  valueSuffix="%"
+  activeStrokeColor="#ff4fd8"
+  activeStrokeSecondaryColor="#7c6bff"
+  inActiveStrokeColor="#232a3d"
+  progressValueColor="#c9b8ff"
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Countdown" src="app/?view=recipe&amp;name=countdown&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Countdown timer</h4><p>Count down from <code>initialValue</code>, with dashes and an <code>m:ss</code> formatter. Formatters run on the UI thread and must be <a href="https://docs.swmansion.com/react-native-worklets/">worklets</a>.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">const formatClock = (v: number) =&gt; {
+  'worklet';
+  const s = Math.max(0, Math.round(v));
+  return `${Math.floor(s / 60)}:${s % 60 &lt; 10 ? '0' : ''}${s % 60}`;
+};
+
+&lt;CircularProgress
+  value={0}
+  initialValue={30}
+  maxValue={30}
+  duration={30000}
+  clockwise={false}
+  dashedStrokeConfig={{ count: 40, width: 3 }}
+  activeStrokeColor="#ffb347"
+  inActiveStrokeColor="#232a3d"
+  progressFormatter={formatClock}
+  onAnimationComplete={() =&gt; console.log('time is up')}
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Color by value" src="app/?view=recipe&amp;name=battery&amp;radius=76"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Color by value</h4><p><code>strokeColorConfig</code> interpolates the stroke color as the value animates.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={battery}
+  valueSuffix="%"
+  title="Battery"
+  strokeColorConfig={[
+    { value: 0, color: '#ff2d6f' },
+    { value: 40, color: '#ffd43b' },
+    { value: 100, color: '#2ef2a0' },
+  ]}
+  inActiveStrokeColor="#232a3d"
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Gauge" src="app/?view=recipe&amp;name=speed&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Gauge</h4><p>A 270&deg; arc via <code>arcSweepAngle</code>, a custom <code>maxValue</code>, a title and a dashed gradient.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={88}
+  maxValue={160}
+  arcSweepAngle={270}
+  title="km/h"
+  dashedStrokeConfig={{ count: 28, width: 5 }}
+  activeStrokeColor="#3ab8ff"
+  activeStrokeSecondaryColor="#2ef2a0"
+  inActiveStrokeColor="#232a3d"
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Download" src="app/?view=recipe&amp;name=download&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Subtitle &amp; filled background</h4><p>A thin ring with a subtitle and a filled center.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={47}
+  valueSuffix="%"
+  subtitle="of 1.2 GB"
+  circleBackgroundColor="#1a1e2b"
+  activeStrokeColor="#ffd43b"
+  inActiveStrokeColor="#232a3d"
+  inActiveStrokeOpacity={0.6}
+  activeStrokeWidth={6}
+  inActiveStrokeWidth={6}
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Your own content" src="app/?view=recipe&amp;name=base-child&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Your own content</h4><p><code>CircularProgressBase</code> draws the ring and renders your children.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">import { CircularProgressBase } from 'react-native-circular-progress-indicator';
+
+&lt;CircularProgressBase
+  value={64}
+  activeStrokeColor="#ff2d6f"
+  inActiveStrokeColor="#232a3d"
+  activeStrokeWidth={12}
+  inActiveStrokeWidth={12}&gt;
+  &lt;Text&gt;♥&lt;/Text&gt;
+  &lt;Text&gt;128 bpm&lt;/Text&gt;
+&lt;/CircularProgressBase&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Nested rings" src="app/?view=recipe&amp;name=activity-rings&amp;radius=82"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Nested rings</h4><p>Stack <code>CircularProgressBase</code> components with decreasing radii. Stagger them with <code>delay</code>.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">const ring = { activeStrokeWidth: 13, inActiveStrokeWidth: 13, duration: 1600 };
+
+&lt;CircularProgressBase {...ring} value={78} radius={64}
+  activeStrokeColor="#ff2d6f" inActiveStrokeColor="#3a1420"&gt;
+  &lt;CircularProgressBase {...ring} value={56} radius={48} delay={200}
+    activeStrokeColor="#2ef2a0" inActiveStrokeColor="#123222"&gt;
+    &lt;CircularProgressBase {...ring} value={90} radius={32} delay={400}
+      activeStrokeColor="#3ab8ff" inActiveStrokeColor="#10233f" /&gt;
+  &lt;/CircularProgressBase&gt;
+&lt;/CircularProgressBase&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Thumb knob" src="app/?view=recipe&amp;name=track&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Thumb at the tip</h4><p><code>thumbConfig</code> adds a knob that rides the tip of the arc. Pass <code>{}</code> for the default, or set its size and colors.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={64}
+  activeStrokeWidth={6}
+  inActiveStrokeWidth={6}
+  activeStrokeColor="#7c6bff"
+  activeStrokeSecondaryColor="#ff4fd8"
+  inActiveStrokeColor="#232a3d"
+  title="of 4:10"
+  thumbConfig={{ size: 16, color: '#ffffff', borderWidth: 0 }}
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Custom thumb" src="app/?view=recipe&amp;name=launch&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Custom thumb</h4><p><code>renderThumb</code> draws any element at the tip, kept upright. <code>thumbConfig.size</code> sets the box it is centered in.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgressBase
+  value={78}
+  activeStrokeColor="#3ab8ff"
+  inActiveStrokeColor="#232a3d"
+  thumbConfig={{ size: 30 }}
+  renderThumb={() =&gt; &lt;Text style={{ fontSize: 20 }}&gt;🚀&lt;/Text&gt;}&gt;
+  &lt;Text&gt;T-minus&lt;/Text&gt;
+&lt;/CircularProgressBase&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Half ring" src="app/?view=recipe&amp;name=fuel&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Half ring</h4><p><code>arcSweepAngle={180}</code> draws a semicircle. Combine with <code>rotation</code> to open it in any direction.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={68}
+  arcSweepAngle={180}
+  activeStrokeWidth={22}
+  inActiveStrokeWidth={22}
+  strokeLinecap="butt"
+  activeStrokeColor="#3ab8ff"
+  inActiveStrokeColor="#232a3d"
+  valueSuffix="%"
+  title="fuel"
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Score arc" src="app/?view=recipe&amp;name=score&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Score arc</h4><p>A 300&deg; arc with a thumb, colored by value with <code>strokeColorConfig</code>.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={742}
+  maxValue={850}
+  arcSweepAngle={300}
+  activeStrokeWidth={4}
+  inActiveStrokeWidth={4}
+  inActiveStrokeColor="#232a3d"
+  title="credit score"
+  thumbConfig={{ size: 12, borderWidth: 0, color: '#2ef2a0' }}
+  strokeColorConfig={[
+    { value: 300, color: '#ff2d6f' },
+    { value: 600, color: '#ffd43b' },
+    { value: 850, color: '#2ef2a0' },
+  ]}
+/&gt;</pre></div></details></div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="playground">
+      <h2>Playground</h2>
+      <p class="lead">Every prop, live. Change anything, then open the <b>Code</b> tab to get the JSX for your settings.</p>
+      <div class="playground-wrap">
+        <div class="playground-frame"><iframe class="demo" style="height:100%" loading="lazy" title="Playground" src="app/?view=playground"></iframe></div>
+        <ul class="playground-notes">
+          <li><b>Value</b>: value, maxValue, initialValue, duration, delay, rotation, arc sweep, direction, and the paused start.</li>
+          <li><b>Stroke</b>: radius, widths, opacity, line cap, and the thumb (knob or custom).</li>
+          <li><b>Color</b>: active and inactive colors, gradient, background, <code>strokeColorConfig</code>.</li>
+          <li><b>Dash</b>: dash count and width.</li>
+          <li><b>Text</b>: prefix/suffix, title, subtitle, sizes, colors, formatters, style props and <code>ellipsizeConfig</code>.</li>
+          <li><b>Code</b>: the JSX for the current settings, listing only props that differ from the defaults.</li>
+          <li>The same playground ships in the <a href="https://github.com/nithinpp69/react-native-circular-progress-indicator/tree/main/example">example app</a> for iOS and Android.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="static">
+      <h2>Static rings (lists)</h2>
+      <p class="lead">For long lists or dashboards where nothing animates, use <code>StaticCircularProgress</code> / <code>StaticCircularProgressBase</code>. They look identical to the animated components at their final value, but render plain SVG and Text with no Reanimated per instance.</p>
+      <div class="code"><pre class="js">import { FlatList } from 'react-native';
+import { StaticCircularProgress } from 'react-native-circular-progress-indicator';
+
+&lt;FlatList
+  data={tasks}
+  renderItem={({ item }) =&gt; (
+    &lt;StaticCircularProgress value={item.progress} radius={22} valueSuffix="%" /&gt;
+  )}
+/&gt;</pre></div>
+      <p>They accept every visual prop (colors, gradient, <code>strokeColorConfig</code>, dashes, <code>arcSweepAngle</code>, <code>rotation</code>, <code>clockwise</code>, thumb, all text props and <code>ellipsizeConfig</code>). Animation-only props are not available: <code>initialValue</code>, <code>duration</code>, <code>delay</code>, <code>startInPausedState</code>, <code>onAnimationComplete</code> and the ref methods.</p>
+    </section>
+
+    <section id="props">
+      <h2>Props</h2>
+      <p class="lead">Click a row marked ◉ to see that prop on the live ring.</p>
+      <div class="props-wrap">
+        <div>
+          <h3 id="props-base">CircularProgressBase</h3>
+          <p>Draws the ring and renders <code>children</code> in the center. <code>CircularProgress</code> accepts all of these too.</p>
+
+          <table>
+            <thead><tr><th>Value &amp; animation</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr data-demo='{"value":35}'><td><code>value</code></td><td>number</td><td>required</td><td>Progress value.</td></tr>
+              <tr data-demo='{"initialValue":100,"value":20,"duration":2500}'><td><code>initialValue</code></td><td>number</td><td>0</td><td>Starting value for the animation. Useful for countdowns.</td></tr>
+              <tr data-demo='{"value":72,"maxValue":200}'><td><code>maxValue</code></td><td>number</td><td>100</td><td>Value that fills the ring. The fraction is computed from <code>max(initialValue, maxValue)</code>.</td></tr>
+              <tr data-demo='{"duration":3000}'><td><code>duration</code></td><td>number</td><td>500</td><td>Animation duration in ms.</td></tr>
+              <tr data-demo='{"delay":1000}'><td><code>delay</code></td><td>number</td><td>0</td><td>Delay before the animation starts, in ms.</td></tr>
+              <tr data-demo='{"clockwise":false}'><td><code>clockwise</code></td><td>boolean</td><td>true</td><td>Direction of progress. <code>false</code> fills anti-clockwise.</td></tr>
+              <tr data-demo='{"rotation":90}'><td><code>rotation</code></td><td>number</td><td>0</td><td>Rotates the ring, in degrees (-360 to 360).</td></tr>
+              <tr data-demo='{"arcSweepAngle":270}'><td><code>arcSweepAngle</code></td><td>number</td><td>360</td><td>How much of the circle the ring covers (0&ndash;360&deg;). Partial arcs are gauges with the gap centered at the bottom; track, progress, dashes and thumb follow the arc.</td></tr>
+              <tr data-demo='{"arcSweepAngle":180,"rotation":180,"activeStrokeWidth":22,"inActiveStrokeWidth":22,"strokeLinecap":"butt"}'><td><code>arcSweepAngle</code> + <code>rotation</code></td><td></td><td></td><td>A 180&deg; half ring rotated to open upward.</td></tr>
+              <tr data-demo='{"startInPausedState":true}'><td><code>startInPausedState</code></td><td>boolean</td><td>false</td><td>Render paused at <code>initialValue</code>. Call <code>play()</code> to start.</td></tr>
+              <tr><td><code>onAnimationComplete</code></td><td>() =&gt; void</td><td>() =&gt; null</td><td>Called when an animation reaches its target. Not called when interrupted.</td></tr>
+            </tbody>
+          </table>
+
+          <table>
+            <thead><tr><th>Stroke &amp; size</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr data-demo='{"radius":95}'><td><code>radius</code></td><td>number</td><td>60</td><td>Ring radius. The component is <code>radius * 2</code> square.</td></tr>
+              <tr data-demo='{"activeStrokeWidth":22}'><td><code>activeStrokeWidth</code></td><td>number</td><td>10</td><td>Width of the progress stroke.</td></tr>
+              <tr data-demo='{"inActiveStrokeWidth":24}'><td><code>inActiveStrokeWidth</code></td><td>number</td><td>10</td><td>Width of the track stroke.</td></tr>
+              <tr data-demo='{"strokeLinecap":"butt","activeStrokeWidth":16,"inActiveStrokeWidth":16}'><td><code>strokeLinecap</code></td><td>'round' | 'butt' | 'square'</td><td>'round'</td><td>Line cap of the progress stroke. Treated as <code>'butt'</code> while <code>dashedStrokeConfig</code> is active.</td></tr>
+              <tr data-demo='{"inActiveStrokeColor":"#7c6bff","inActiveStrokeOpacity":0.25}'><td><code>inActiveStrokeOpacity</code></td><td>number</td><td>1</td><td>Opacity of the track.</td></tr>
+              <tr data-demo='{"dashedStrokeConfig":{"count":30,"width":4}}'><td><code>dashedStrokeConfig</code></td><td>{ count, width }</td><td>{ count: 0, width: 0 }</td><td>Draws the ring as <code>count</code> dashes of <code>width</code>.</td></tr>
+              <tr data-demo='{"thumbConfig":{}}'><td><code>thumbConfig</code></td><td>{ size, color, borderColor, borderWidth }</td><td>undefined</td><td>Shows a knob at the tip of the arc. Defaults: size 1.6 &times; stroke width, white fill, 2px border in the current stroke color.</td></tr>
+              <tr data-demo='{"thumbConfig":{"size":26,"color":"#7c6bff","borderColor":"#ffffff","borderWidth":4},"activeStrokeColor":"#7c6bff"}'><td><code>thumbConfig</code> (custom)</td><td></td><td></td><td>Custom size, fill and border.</td></tr>
+              <tr><td><code>renderThumb</code></td><td>() =&gt; ReactNode</td><td>undefined</td><td>Custom content at the tip instead of the knob (icon, emoji, avatar). Kept upright; display-only.</td></tr>
+            </tbody>
+          </table>
+
+          <table>
+            <thead><tr><th>Color</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr data-demo='{"activeStrokeColor":"#ff4fd8"}'><td><code>activeStrokeColor</code></td><td>string</td><td>'#2ecc71'</td><td>Progress stroke color.</td></tr>
+              <tr data-demo='{"activeStrokeColor":"#3ab8ff","activeStrokeSecondaryColor":"#ff4fd8"}'><td><code>activeStrokeSecondaryColor</code></td><td>string | null</td><td>null</td><td>Second color for a gradient. Alpha colors are supported.</td></tr>
+              <tr data-demo='{"inActiveStrokeColor":"#ffd43b"}'><td><code>inActiveStrokeColor</code></td><td>string</td><td>'rgba(0,0,0,0.3)'</td><td>Track color.</td></tr>
+              <tr data-demo='{"circleBackgroundColor":"#1f1235"}'><td><code>circleBackgroundColor</code></td><td>string</td><td>'transparent'</td><td>Fill inside the ring.</td></tr>
+              <tr data-demo='{"value":100,"duration":3000,"strokeColorConfig":[{"value":0,"color":"#ff2d6f"},{"value":50,"color":"#ffd43b"},{"value":100,"color":"#2ef2a0"}]}'><td><code>strokeColorConfig</code></td><td>{ value, color }[]</td><td>undefined</td><td>Stroke color interpolated by value. Overrides <code>activeStrokeColor</code>.</td></tr>
+            </tbody>
+          </table>
+
+          <table>
+            <thead><tr><th>Other</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>children</code></td><td>ReactNode</td><td>null</td><td>Content rendered in the center (<code>CircularProgressBase</code> only).</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="props-progress">CircularProgress</h3>
+          <p>Accepts every <code>CircularProgressBase</code> prop except <code>children</code>, plus:</p>
+          <table>
+            <thead><tr><th>Text</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr data-demo='{"showProgressValue":false}'><td><code>showProgressValue</code></td><td>boolean</td><td>true</td><td>Show or hide the value text.</td></tr>
+              <tr><td><code>progressFormatter</code></td><td>(v) =&gt; number | string</td><td>Math.round</td><td>Formats the displayed value. Must be a worklet. See the countdown recipe.</td></tr>
+              <tr data-demo='{"progressValueColor":"#ffd43b"}'><td><code>progressValueColor</code></td><td>string</td><td>activeStrokeColor</td><td>Value text color.</td></tr>
+              <tr data-demo='{"progressValueFontSize":44}'><td><code>progressValueFontSize</code></td><td>number</td><td>radius / 2</td><td>Value text size.</td></tr>
+              <tr data-demo='{"progressValueStyle":{"fontWeight":"200"}}'><td><code>progressValueStyle</code></td><td>TextStyle</td><td>{}</td><td>Value text style. The explicit color and size props take precedence for those keys.</td></tr>
+              <tr data-demo='{"valuePrefix":"$"}'><td><code>valuePrefix</code></td><td>string</td><td>''</td><td>Text before the value.</td></tr>
+              <tr data-demo='{"valueSuffix":"%"}'><td><code>valueSuffix</code></td><td>string</td><td>''</td><td>Text after the value.</td></tr>
+              <tr data-demo='{"valuePrefix":"$","valuePrefixStyle":{"fontSize":18}}'><td><code>valuePrefixStyle</code></td><td>TextStyle</td><td>{}</td><td>Prefix style. Falls back to the value style.</td></tr>
+              <tr data-demo='{"valueSuffix":"%","valueSuffixStyle":{"fontSize":18}}'><td><code>valueSuffixStyle</code></td><td>TextStyle</td><td>{}</td><td>Suffix style. Falls back to the value style.</td></tr>
+              <tr data-demo='{"title":"Steps"}'><td><code>title</code></td><td>string</td><td>''</td><td>Text below the value.</td></tr>
+              <tr data-demo='{"title":"Steps","titleColor":"#8a93b2"}'><td><code>titleColor</code></td><td>string</td><td>activeStrokeColor</td><td>Title color.</td></tr>
+              <tr data-demo='{"title":"Steps","titleFontSize":22}'><td><code>titleFontSize</code></td><td>number</td><td>radius / 4</td><td>Title size.</td></tr>
+              <tr data-demo='{"title":"Steps","titleStyle":{"fontStyle":"italic"}}'><td><code>titleStyle</code></td><td>TextStyle</td><td>{}</td><td>Title style. <code>titleColor</code> and <code>titleFontSize</code> take precedence for those keys.</td></tr>
+              <tr data-demo='{"subtitle":"of 10k"}'><td><code>subtitle</code></td><td>string</td><td>''</td><td>Text below the title.</td></tr>
+              <tr data-demo='{"subtitle":"of 10k","subtitleColor":"#ff4fd8"}'><td><code>subtitleColor</code></td><td>string</td><td>activeStrokeColor</td><td>Subtitle color.</td></tr>
+              <tr data-demo='{"subtitle":"of 10k","subtitleFontSize":18}'><td><code>subtitleFontSize</code></td><td>number</td><td>radius / 5</td><td>Subtitle size.</td></tr>
+              <tr data-demo='{"subtitle":"of 10k","subtitleStyle":{"letterSpacing":2}}'><td><code>subtitleStyle</code></td><td>TextStyle</td><td>{}</td><td>Subtitle style. <code>subtitleColor</code> and <code>subtitleFontSize</code> take precedence for those keys.</td></tr>
+              <tr data-demo='{"valuePrefix":"Remaining balance $","valueSuffix":" points this month","title":"A really long title that overflows"}'><td><code>ellipsizeConfig</code></td><td>{ value, title, subtitle, valueOverflow }</td><td>all 'middle', 'ellipsize'</td><td>Truncation of the prefix/suffix, title and subtitle (<code>'head' | 'middle' | 'tail' | 'clip'</code>). Text always stays inside the circle; the number is never truncated. <code>valueOverflow: 'shrink'</code> scales the value row instead of truncating.</td></tr>
+              <tr data-demo='{"valuePrefix":"Remaining balance $","valueSuffix":" points this month","ellipsizeConfig":{"valueOverflow":"shrink"}}'><td><code>ellipsizeConfig</code> (shrink)</td><td></td><td></td><td>Same long prefix/suffix with <code>valueOverflow: 'shrink'</code>.</td></tr>
+              <tr><td><code>allowFontScaling</code></td><td>boolean</td><td>true</td><td>Respect the system text-size setting.</td></tr>
+            </tbody>
+          </table>
+          <div class="callout"><b>Value text sizing.</b> Digits use <code>fontVariant: ['tabular-nums']</code>, and the text box is sized for the wider of the <code>initialValue</code> and <code>value</code> labels, so the number never shifts or clips while it animates. With only a suffix the number is right-aligned; with only a prefix it is left-aligned.</div>
+        </div>
+
+        <aside class="prop-demo" aria-live="polite">
+          <iframe class="demo" id="prop-frame" loading="lazy" title="Prop demo" src="app/?view=prop"></iframe>
+          <div class="caption" id="prop-caption">Pick a prop to preview it here.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="ref">
+      <h2>Ref methods</h2>
+      <p>Control the animation imperatively through a <code>ProgressRef</code>.</p>
+      <div class="code"><pre class="js">import { useRef } from 'react';
+import CircularProgress, { type ProgressRef } from 'react-native-circular-progress-indicator';
+
+const ref = useRef&lt;ProgressRef&gt;(null);
+
+&lt;CircularProgress ref={ref} value={100} duration={6000} startInPausedState /&gt;;
+
+ref.current?.play();      // start or resume
+ref.current?.pause();     // pause at the current position
+ref.current?.reAnimate(); // restart from initialValue</pre></div>
+      <div class="ref-demo">
+        <iframe class="demo" id="ref-frame" loading="lazy" title="Ref demo" src="app/?view=prop"></iframe>
+        <div>
+          <p style="margin-bottom:10px">Try it on a real ring:</p>
+          <div class="controls">
+            <button class="btn primary" data-ref="play">▶ play()</button>
+            <button class="btn" data-ref="pause">❚❚ pause()</button>
+            <button class="btn" data-ref="replay">↻ reAnimate()</button>
+          </div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Method</th><th></th><th></th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>play()</code></td><td></td><td></td><td>Start, or resume after <code>pause()</code> or <code>startInPausedState</code>.</td></tr>
+          <tr><td><code>pause()</code></td><td></td><td></td><td>Pause at the current position.</td></tr>
+          <tr><td><code>reAnimate()</code></td><td></td><td></td><td>Restart from <code>initialValue</code> and animate to the latest <code>value</code>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="types">
+      <h2>Types</h2>
+      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>, <code>ThumbConfigType</code>, <code>EllipsizeConfigType</code>, <code>EllipsizeMode</code>, <code>StaticCircularProgressProps</code>, <code>StaticCircularProgressBaseProps</code>.</p>
+      <p><code>CircularProgressWithChild</code> is a deprecated alias of <code>CircularProgressBase</code>. It will be removed in v6.</p>
+    </section>
+
+    <section id="migration">
+      <h2>Migrating from v4</h2>
+      <ul>
+        <li>Requires React 19, React Native 0.79+ on the New Architecture, Reanimated 4.1+ and <code>react-native-worklets</code>. Remove <code>react-native-redash</code>.</li>
+        <li>Bare apps switch the Babel plugin to <code>react-native-worklets/plugin</code>.</li>
+        <li>Stroke widths render at true pixel size, so rings look slightly thicker.</li>
+        <li>Negative values render an empty ring. Values above <code>maxValue</code> fill the ring and still show the real number.</li>
+        <li>Explicit <code>titleColor</code> / <code>titleFontSize</code> (and the subtitle equivalents) now override the same keys in <code>titleStyle</code> / <code>subtitleStyle</code>.</li>
+        <li>Prop changes after mount are respected, so <code>key</code>-remount workarounds can go.</li>
+      </ul>
+      <p>Full guide with before/after snippets: <a href="https://github.com/nithinpp69/react-native-circular-progress-indicator/blob/main/MIGRATION.md">MIGRATION.md</a> · <a href="https://github.com/nithinpp69/react-native-circular-progress-indicator/blob/main/CHANGELOG.md">CHANGELOG</a></p>
+    </section>
+
+    <footer>
+      MIT licensed · Inspired by this <a href="https://www.youtube.com/watch?v=x2LtzCxbWI0">YouTube tutorial</a> by @mironcatalin ·
+      <a href="https://github.com/nithinpp69/react-native-circular-progress-indicator">GitHub</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Minimal syntax highlighting for JS/JSX snippets.
+  function highlight(src) {
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const rules = [
+      ['c', /\/\/[^\n]*|\{\/\*[\s\S]*?\*\/\}/y],
+      ['s', /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/y],
+      ['t', /<\/?[A-Z][\w.]*|\/?>/y],
+      ['k', /\b(?:import|from|export|default|function|return|const|let|type|module|exports)\b/y],
+      ['n', /\b\d+(?:\.\d+)?\b/y],
+      ['a', /\b[a-zA-Z]+(?==)/y],
+    ];
+    let out = '', i = 0;
+    outer: while (i < src.length) {
+      for (const [cls, re] of rules) {
+        re.lastIndex = i;
+        const m = re.exec(src);
+        if (m && m[0]) { out += `<span class="tok-${cls}">${esc(m[0])}</span>`; i += m[0].length; continue outer; }
+      }
+      out += esc(src[i++]);
+    }
+    return out;
+  }
+  document.querySelectorAll('pre.js').forEach(pre => { pre.innerHTML = highlight(pre.textContent); });
+
+  // Copy buttons on code blocks.
+  document.querySelectorAll('.code').forEach(block => {
+    const btn = document.createElement('button');
+    btn.className = 'copy'; btn.textContent = 'Copy';
+    btn.dataset.copy = block.querySelector('pre').textContent;
+    block.appendChild(btn);
+  });
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = 'Copied'; btn.classList.add('done'); }
+    catch { btn.textContent = 'Press ⌘C'; }
+    setTimeout(() => { btn.textContent = 'Copy'; if (!btn.closest('.install-line')) btn.classList.remove('done'); }, 1400);
+  });
+
+  // Install tabs.
+  document.querySelectorAll('.tabs button').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('on', p.dataset.panel === tab.dataset.tab));
+  }));
+
+  // Props table → live ring.
+  const propFrame = document.getElementById('prop-frame');
+  const caption = document.getElementById('prop-caption');
+  const send = (frame, msg) => frame.contentWindow && frame.contentWindow.postMessage(msg, '*');
+  document.querySelectorAll('tr[data-demo]').forEach(row => row.addEventListener('click', () => {
+    document.querySelectorAll('tr[data-demo].on').forEach(r => r.classList.remove('on'));
+    row.classList.add('on');
+    const props = JSON.parse(row.dataset.demo);
+    send(propFrame, { type: 'props', props });
+    const jsx = Object.entries(props).map(([k, v]) => `${k}={${JSON.stringify(v)}}`).join(' ');
+    caption.innerHTML = '<code>' + jsx.replace(/</g, '&lt;') + '</code>';
+    if (props.startInPausedState) caption.innerHTML += '<br/>Paused at <code>initialValue</code>. See Ref methods to play it.';
+    if (window.innerWidth <= 900) propFrame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+
+  // Ref methods demo: a slow ring that starts paused.
+  const refFrame = document.getElementById('ref-frame');
+  refFrame.addEventListener('load', () => setTimeout(() =>
+    send(refFrame, { type: 'props', props: { value: 100, duration: 6000, startInPausedState: true, activeStrokeColor: '#7c6bff', valueSuffix: '%' } }), 600));
+  document.querySelectorAll('[data-ref]').forEach(b => b.addEventListener('click', () => send(refFrame, { type: b.dataset.ref })));
+
+  // Highlight the current section in the sidebar.
+  const links = [...document.querySelectorAll('.nav a[href^="#"]')];
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('section[id], h3[id]').forEach(s => observer.observe(s));
+  links.forEach(a => a.addEventListener('click', () => document.querySelector('.sidebar').classList.remove('open')));
+</script>
+</body>
+</html>

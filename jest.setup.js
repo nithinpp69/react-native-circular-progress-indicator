@@ -1,12 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-function */
+import { setUpTests } from 'react-native-reanimated';
 
-jest.mock('react-native-reanimated', () => {
-  const mocks = jest.requireActual(
-    './node_modules/react-native-reanimated/mock'
-  );
-  return {
-    ...mocks,
-    defineAnimation: () => {},
-    createAnimatedPropAdapter: () => {},
-  };
-});
+setUpTests();

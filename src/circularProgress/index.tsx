@@ -1,11 +1,17 @@
 import React, { forwardRef, useImperativeHandle, useMemo } from 'react';
-import { Text, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import ProgressCircle from '../components/progressCircle';
-import useAnimatedValue from '../hooks/useAnimatedValue';
+import ProgressThumb from '../components/progressThumb';
+import useAnimatedValue, {
+  defaultProgressFormatter,
+} from '../hooks/useAnimatedValue';
 import COLORS from '../utils/colors';
+import { getCircleRadius, getStrokeWidth } from '../utils/circleMath';
+import { getWidestLabel } from '../utils/progressLabel';
 import type { CircularProgressProps, ProgressRef } from '../types';
 import ProgressValue from '../components/progressValue';
+import TextStack from '../components/textStack';
 
 import styles from './styles';
 
@@ -30,6 +36,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       clockwise = true,
       startInPausedState = false,
       rotation = 0,
+      arcSweepAngle = 360,
       title = '',
       titleStyle = {},
       titleColor,
@@ -44,20 +51,21 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       subtitleStyle = {},
       subtitleColor,
       subtitleFontSize,
-      progressFormatter = (v: number) => {
-        'worklet';
-
-        return Math.round(v);
-      },
+      progressFormatter,
       allowFontScaling = true,
       dashedStrokeConfig = { count: 0, width: 0 },
       valuePrefixStyle = {},
       valueSuffixStyle = {},
       strokeColorConfig = undefined,
+      thumbConfig,
+      renderThumb,
+      ellipsizeConfig,
     } = props;
 
     const {
       animatedCircleProps,
+      progressFraction,
+      animatedStrokeColor,
       animatedTextProps,
       progressValue,
       play,
@@ -68,6 +76,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       radius,
       maxValue,
       clockwise,
+      arcSweepAngle,
       startInPausedState,
       delay,
       value,
@@ -79,48 +88,30 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       strokeColorConfig,
     });
 
+    const sizerText = useMemo(
+      () =>
+        // Only labels between initialValue and value are ever displayed.
+        getWidestLabel(progressFormatter ?? defaultProgressFormatter, [
+          value,
+          initialValue,
+        ]),
+      [progressFormatter, initialValue, value]
+    );
+
     useImperativeHandle(ref, () => ({
       play,
       pause,
       reAnimate,
     }));
 
-    const styleProps = useMemo(
-      () => ({
-        radius,
-        rotation,
-        progressValueColor,
-        progressValueFontSize,
-        progressValueStyle,
-        activeStrokeColor,
-        titleStyle,
-        titleColor,
-        titleFontSize,
-        showProgressValue,
-        subtitleColor,
-        subtitleFontSize,
-        subtitleStyle,
-      }),
-      [
-        radius,
-        rotation,
-        progressValueColor,
-        progressValueFontSize,
-        progressValueStyle,
-        activeStrokeColor,
-        titleStyle,
-        titleColor,
-        titleFontSize,
-        showProgressValue,
-        subtitleColor,
-        subtitleFontSize,
-        subtitleStyle,
-      ]
+    const computedStyles = useMemo(
+      () => styles({ radius, rotation, showProgressValue }),
+      [radius, rotation, showProgressValue]
     );
 
     return (
-      <View style={styles(styleProps).container} testID="progress-bar">
-        <View style={styles(styleProps).rotatingContainer}>
+      <View style={computedStyles.container} testID="progress-bar">
+        <View style={computedStyles.rotatingContainer}>
           <ProgressCircle
             circleBackgroundColor={circleBackgroundColor}
             radius={radius}
@@ -133,77 +124,69 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
             inActiveStrokeOpacity={inActiveStrokeOpacity}
             animatedCircleProps={animatedCircleProps}
             dashedStrokeConfig={dashedStrokeConfig}
+            arcSweepAngle={arcSweepAngle}
+            clockwise={clockwise}
           />
         </View>
-        <View
-          style={[
-            StyleSheet.absoluteFillObject,
-            styles(styleProps).valueContainer,
-          ]}>
-          {showProgressValue && (
-            <View style={styles(styleProps).valueContainerRow}>
-              {!!valuePrefix && (
-                <Text
-                  testID="progress-bar-value-prefix"
-                  style={[
-                    styles(styleProps).input,
-                    progressValueStyle,
-                    styles(styleProps).fromProps,
-                    valuePrefixStyle,
-                  ]}
-                  allowFontScaling={allowFontScaling}>
-                  {valuePrefix}
-                </Text>
-              )}
-              <ProgressValue
-                initialValue={initialValue}
-                radius={radius}
-                activeStrokeColor={activeStrokeColor}
-                progressValueColor={progressValueColor}
-                progressValueStyle={progressValueStyle}
-                progressValueFontSize={progressValueFontSize}
-                progressValue={progressValue}
-                animatedTextProps={animatedTextProps}
-                allowFontScaling={allowFontScaling}
-              />
-              {!!valueSuffix && (
-                <Text
-                  testID="progress-bar-value-suffix"
-                  style={[
-                    styles(styleProps).input,
-                    progressValueStyle,
-                    styles(styleProps).fromProps,
-                    valueSuffixStyle,
-                  ]}
-                  allowFontScaling={allowFontScaling}>
-                  {valueSuffix}
-                </Text>
-              )}
-            </View>
+        {(thumbConfig || renderThumb) && (
+          <ProgressThumb
+            progressFraction={progressFraction}
+            animatedStrokeColor={animatedStrokeColor}
+            radius={radius}
+            circleRadius={getCircleRadius(
+              radius,
+              getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)
+            )}
+            strokeWidth={getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)}
+            clockwise={clockwise}
+            rotation={rotation}
+            arcSweepAngle={arcSweepAngle}
+            activeStrokeColor={activeStrokeColor}
+            thumbConfig={thumbConfig}
+            renderThumb={renderThumb}
+          />
+        )}
+        <TextStack
+          radius={radius}
+          rotation={rotation}
+          activeStrokeColor={activeStrokeColor}
+          activeStrokeWidth={activeStrokeWidth}
+          inActiveStrokeWidth={inActiveStrokeWidth}
+          sizerText={sizerText}
+          title={title}
+          titleStyle={titleStyle}
+          titleColor={titleColor}
+          titleFontSize={titleFontSize}
+          subtitle={subtitle}
+          subtitleStyle={subtitleStyle}
+          subtitleColor={subtitleColor}
+          subtitleFontSize={subtitleFontSize}
+          progressValueColor={progressValueColor}
+          progressValueStyle={progressValueStyle}
+          progressValueFontSize={progressValueFontSize}
+          valuePrefix={valuePrefix}
+          valueSuffix={valueSuffix}
+          valuePrefixStyle={valuePrefixStyle}
+          valueSuffixStyle={valueSuffixStyle}
+          showProgressValue={showProgressValue}
+          allowFontScaling={allowFontScaling}
+          ellipsizeConfig={ellipsizeConfig}
+          renderValue={valueAlign => (
+            <ProgressValue
+              initialValue={initialValue}
+              radius={radius}
+              activeStrokeColor={activeStrokeColor}
+              progressValueColor={progressValueColor}
+              progressValueStyle={progressValueStyle}
+              progressValueFontSize={progressValueFontSize}
+              progressValue={progressValue}
+              animatedTextProps={animatedTextProps}
+              allowFontScaling={allowFontScaling}
+              sizerText={sizerText}
+              valueAlign={valueAlign}
+            />
           )}
-          {title && title !== '' ? (
-            <Text
-              testID="progress-title-text"
-              style={[styles(styleProps).title, titleStyle]}
-              numberOfLines={1}
-              allowFontScaling={allowFontScaling}>
-              {title}
-            </Text>
-          ) : null}
-          {subtitle && subtitle !== '' ? (
-            <Text
-              testID="progress-subtitle-text"
-              style={[
-                styles(styleProps).title,
-                styles(styleProps).subtitle,
-                subtitleStyle,
-              ]}
-              numberOfLines={1}
-              allowFontScaling={allowFontScaling}>
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
+        />
       </View>
     );
   }

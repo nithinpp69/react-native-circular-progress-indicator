@@ -26,3 +26,22 @@ yarn-error.log
 lib/
 *.zip
 *.tgz
+
+# Yarn Berry
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# Expo example app (Continuous Native Generation + build output)
+example/.expo/
+example/dist/
+example/web-build/
+example/ios/
+example/android/
+example/expo-env.d.ts
+# Docs site build output
+/site

@@ -489,7 +489,7 @@ export default function Example() {
           <li><b>Stroke</b>: radius, widths, opacity, line cap, and the thumb (knob or custom).</li>
           <li><b>Color</b>: active and inactive colors, gradient, background, <code>strokeColorConfig</code>.</li>
           <li><b>Dash</b>: dash count and width.</li>
-          <li><b>Text</b>: prefix/suffix, title, subtitle, sizes, colors, formatters and style props.</li>
+          <li><b>Text</b>: prefix/suffix, title, subtitle, sizes, colors, formatters, style props and <code>ellipsizeConfig</code>.</li>
           <li><b>Code</b>: the JSX for the current settings, listing only props that differ from the defaults.</li>
           <li>The same playground ships in the <a href="https://github.com/nithinpp69/react-native-circular-progress-indicator/tree/main/example">example app</a> for iOS and Android.</li>
         </ul>
@@ -574,6 +574,8 @@ export default function Example() {
               <tr data-demo='{"subtitle":"of 10k","subtitleColor":"#ff4fd8"}'><td><code>subtitleColor</code></td><td>string</td><td>activeStrokeColor</td><td>Subtitle color.</td></tr>
               <tr data-demo='{"subtitle":"of 10k","subtitleFontSize":18}'><td><code>subtitleFontSize</code></td><td>number</td><td>radius / 5</td><td>Subtitle size.</td></tr>
               <tr data-demo='{"subtitle":"of 10k","subtitleStyle":{"letterSpacing":2}}'><td><code>subtitleStyle</code></td><td>TextStyle</td><td>{}</td><td>Subtitle style. <code>subtitleColor</code> and <code>subtitleFontSize</code> take precedence for those keys.</td></tr>
+              <tr data-demo='{"valuePrefix":"Remaining balance $","valueSuffix":" points this month","title":"A really long title that overflows"}'><td><code>ellipsizeConfig</code></td><td>{ value, title, subtitle, valueOverflow }</td><td>all 'middle', 'ellipsize'</td><td>Truncation of the prefix/suffix, title and subtitle (<code>'head' | 'middle' | 'tail' | 'clip'</code>). Text always stays inside the circle; the number is never truncated. <code>valueOverflow: 'shrink'</code> scales the value row instead of truncating.</td></tr>
+              <tr data-demo='{"valuePrefix":"Remaining balance $","valueSuffix":" points this month","ellipsizeConfig":{"valueOverflow":"shrink"}}'><td><code>ellipsizeConfig</code> (shrink)</td><td></td><td></td><td>Same long prefix/suffix with <code>valueOverflow: 'shrink'</code>.</td></tr>
               <tr><td><code>allowFontScaling</code></td><td>boolean</td><td>true</td><td>Respect the system text-size setting.</td></tr>
             </tbody>
           </table>
@@ -623,7 +625,7 @@ ref.current?.reAnimate(); // restart from initialValue</pre></div>
 
     <section id="types">
       <h2>Types</h2>
-      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>, <code>ThumbConfigType</code>.</p>
+      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>, <code>ThumbConfigType</code>, <code>EllipsizeConfigType</code>, <code>EllipsizeMode</code>.</p>
       <p><code>CircularProgressWithChild</code> is a deprecated alias of <code>CircularProgressBase</code>. It will be removed in v6.</p>
     </section>
 

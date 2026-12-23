@@ -10,6 +10,8 @@ export type ColorConfigKey = 'none' | 'traffic' | 'neon';
 export type FontKey = 'system' | 'mono' | 'light';
 export type ComponentKey = 'CircularProgress' | 'CircularProgressBase';
 export type ThumbKey = 'none' | 'knob' | 'emoji';
+export type EllipsizeKey = 'head' | 'middle' | 'tail' | 'clip';
+export type OverflowKey = 'ellipsize' | 'shrink';
 
 export type PlaygroundState = {
   component: ComponentKey;
@@ -58,6 +60,10 @@ export type PlaygroundState = {
   italicTitle: boolean;
   spacedSubtitle: boolean;
   allowFontScaling: boolean;
+  ellipsizeValue: EllipsizeKey;
+  ellipsizeTitle: EllipsizeKey;
+  ellipsizeSubtitle: EllipsizeKey;
+  valueOverflow: OverflowKey;
 };
 
 export const initialState: PlaygroundState = {
@@ -101,6 +107,10 @@ export const initialState: PlaygroundState = {
   italicTitle: false,
   spacedSubtitle: false,
   allowFontScaling: true,
+  ellipsizeValue: 'middle',
+  ellipsizeTitle: 'middle',
+  ellipsizeSubtitle: 'middle',
+  valueOverflow: 'ellipsize',
 };
 
 /** The library's own defaults — the generated code omits props equal to these. */
@@ -256,7 +266,23 @@ export function toProps(s: PlaygroundState) {
     titleStyle: s.italicTitle ? { fontStyle: 'italic' as const } : undefined,
     subtitleStyle: s.spacedSubtitle ? { letterSpacing: 2 } : undefined,
     allowFontScaling: s.allowFontScaling,
+    ellipsizeConfig: ellipsizeConfigOf(s),
   };
+}
+
+/** Only the ellipsize keys that differ from the library defaults. */
+function ellipsizeConfigOf(s: PlaygroundState) {
+  const config = {
+    ...(s.ellipsizeValue !== 'middle' ? { value: s.ellipsizeValue } : {}),
+    ...(s.ellipsizeTitle !== 'middle' ? { title: s.ellipsizeTitle } : {}),
+    ...(s.ellipsizeSubtitle !== 'middle'
+      ? { subtitle: s.ellipsizeSubtitle }
+      : {}),
+    ...(s.valueOverflow !== 'ellipsize'
+      ? { valueOverflow: s.valueOverflow }
+      : {}),
+  };
+  return Object.keys(config).length ? config : undefined;
 }
 
 const literal = (v: unknown): string => {

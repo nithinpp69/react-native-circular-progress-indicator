@@ -28,6 +28,8 @@ import {
   type Linecap,
   type PlaygroundState,
   type ThumbKey,
+  type EllipsizeKey,
+  type OverflowKey,
 } from '../playground/model';
 import { colors, mono, swatches } from '../theme';
 
@@ -381,6 +383,30 @@ export default function PlaygroundScreen() {
                 value={s.subtitleColor}
                 options={[null, ...swatches.slice(0, 8)]}
                 onChange={set('subtitleColor')}
+              />
+              <OptionRow<OverflowKey>
+                label="valueOverflow"
+                options={['ellipsize', 'shrink']}
+                value={s.valueOverflow}
+                onChange={set('valueOverflow')}
+              />
+              <OptionRow<EllipsizeKey>
+                label="ellipsize value"
+                options={['head', 'middle', 'tail', 'clip']}
+                value={s.ellipsizeValue}
+                onChange={set('ellipsizeValue')}
+              />
+              <OptionRow<EllipsizeKey>
+                label="ellipsize title"
+                options={['head', 'middle', 'tail', 'clip']}
+                value={s.ellipsizeTitle}
+                onChange={set('ellipsizeTitle')}
+              />
+              <OptionRow<EllipsizeKey>
+                label="ellipsize subtitle"
+                options={['head', 'middle', 'tail', 'clip']}
+                value={s.ellipsizeSubtitle}
+                onChange={set('ellipsizeSubtitle')}
               />
               <ToggleRow
                 label="allowFontScaling"

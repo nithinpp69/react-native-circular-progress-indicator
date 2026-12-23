@@ -14,10 +14,10 @@ const styles = (props: StyleProps) => {
   // override just those keys -- anything else from the user's style (e.g.
   // `fontFamily`, #115) survives untouched.
   const fromProps: TextStyle = {
-    ...(props.progressValueColor !== undefined
+    ...(props.progressValueColor != null
       ? { color: props.progressValueColor }
       : {}),
-    ...(props.progressValueFontSize !== undefined
+    ...(props.progressValueFontSize != null
       ? { fontSize: props.progressValueFontSize }
       : {}),
   };

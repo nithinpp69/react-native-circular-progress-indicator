@@ -21,7 +21,9 @@ jobs:
           node-version-file: '.nvmrc'
 
       - name: Enable corepack
-        run: corepack enable
+        run: |
+          npm install -g corepack
+          corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable

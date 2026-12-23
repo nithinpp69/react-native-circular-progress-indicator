@@ -192,7 +192,7 @@ interface BaseCircularProgressProps extends BaseProgressCircleProps {
   /**
    * Use this to render the progress circle initially without any animation.
    * This will by default pause the progress animation and the progress will
-   * be kept at zero.
+   * be kept at `initialValue`.
    * The component can be animated again by calling the `reAnimate` or `play`
    * function.
    *
@@ -319,7 +319,7 @@ interface CircularProgressProps extends BaseCircularProgressProps {
    * function to format the progress value.
    * By default, the value is rounded to the nearest integer.
    * Make sure to define it as a worklet function.
-   * https://docs.swmansion.com/react-native-reanimated/docs/2.2.0/worklets/
+   * https://docs.swmansion.com/react-native-worklets/
    */
   progressFormatter?: (v: number) => number | string;
   /**

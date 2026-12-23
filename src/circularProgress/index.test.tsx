@@ -59,6 +59,21 @@ describe('render circular progress', () => {
     expect(flattened.color).toBe('blue');
   });
 
+  it('falls back to activeStrokeColor when progressValueColor is explicitly null', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        activeStrokeColor="blue"
+        // v4 treated `null` the same as not passing the prop.
+        progressValueColor={null as unknown as string}
+      />
+    );
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-value-text').props.style
+    );
+    expect(flattened.color).toBe('blue');
+  });
+
   it('should render the progress value in the given style', async () => {
     const { getByTestId } = await render(
       <CircularProgress

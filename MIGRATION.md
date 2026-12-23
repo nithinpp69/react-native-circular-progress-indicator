@@ -11,7 +11,7 @@ below.
 |---|---|---|
 | React | any | **>=19** |
 | React Native | >=0.59, old or new architecture | **>=0.79, New Architecture only** |
-| react-native-reanimated | v2/v3 | **>=4.0.0** |
+| react-native-reanimated | v2/v3 | **>=4.1.0** |
 | react-native-worklets | n/a | **>=0.5.0** (peer; Reanimated 4 split worklets into its own package) |
 | react-native-svg | any | **>=15.0.0** |
 | react-native-redash | required (for `withPause`) | **no longer needed** — remove it |
@@ -51,7 +51,7 @@ manual plugin entry is needed.
 ```diff
 - "react-native-redash": "^16.0.0",
 - "react-native-reanimated": "^2.0.0", // or "^3.0.0"
-+ "react-native-reanimated": ">=4.0.0",
++ "react-native-reanimated": ">=4.1.0",
 + "react-native-worklets": ">=0.5.0",
   "react-native-svg": ">=15.0.0",
 ```
@@ -79,7 +79,7 @@ stroke at the exact width you specify.
 
 No prop changed — this is a rendering-math fix, not an API change.
 
-### 2. `value` greater than `maxValue` now clamps the ring, not the number
+### 2. The arc fraction is now clamped to `[0, 1]`
 
 ```jsx
 <CircularProgress value={150} maxValue={100} />
@@ -90,6 +90,22 @@ No prop changed — this is a rendering-math fix, not an API change.
 - **v5:** the arc clamps at a full circle once `value >= maxValue`. The
   **displayed text** still shows the real value (`150`), only the ring stops
   at 100%.
+
+**BREAKING, previously undocumented:** this clamp also applies at the other
+end, to a negative `value`:
+
+```jsx
+<CircularProgress value={-20} maxValue={100} />
+```
+
+- **v4:** a negative `value` drew the arc in reverse (the fraction was
+  never clamped on the low end), filling the ring backwards from zero.
+- **v5:** the fraction clamps to `0`, so a negative `value` now renders an
+  **empty ring** instead of a reverse-filled one. The displayed text still
+  shows the real (negative) value.
+
+Also note: changing only `maxValue` after mount **jumps** the arc to the
+new fraction instantly — it does not animate, unlike a `value` change.
 
 ### 3. `CircularProgressWithChild` is deprecated
 

@@ -19,8 +19,8 @@ type StyleProps = {
 // `*Style` prop in a style array and override just those keys -- any
 // non-conflicting key the user set (e.g. `fontFamily`, #115) survives.
 const fromExplicitProps = (color?: string, fontSize?: number): TextStyle => ({
-  ...(color !== undefined ? { color } : {}),
-  ...(fontSize !== undefined ? { fontSize } : {}),
+  ...(color != null ? { color } : {}),
+  ...(fontSize != null ? { fontSize } : {}),
 });
 
 const styles = (props: StyleProps) => {

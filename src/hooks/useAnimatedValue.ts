@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import {
   Easing,
   interpolateColor,
@@ -99,8 +105,19 @@ export default function useAnimatedValue({
   const onAnimationCompleteRef = useRef(onAnimationComplete);
   useEffect(() => {
     latest.current = { value, delay, duration, initialValue };
-    onAnimationCompleteRef.current = onAnimationComplete;
   });
+  // useLayoutEffect (not useEffect) so the ref is updated/cleared
+  // synchronously around commit: the completion callback crosses from the
+  // worklet thread via scheduleOnRN, a hop that isn't ordered against
+  // React's own effect scheduling, so a completion that lands just after
+  // unmount must find the ref already cleared rather than racing a
+  // not-yet-run cleanup.
+  useLayoutEffect(() => {
+    onAnimationCompleteRef.current = onAnimationComplete;
+    return () => {
+      onAnimationCompleteRef.current = undefined;
+    };
+  }, [onAnimationComplete]);
 
   // Plain JS function with a stable identity; the worklet below hands it to
   // scheduleOnRN, and it reads the latest callback on the RN thread.

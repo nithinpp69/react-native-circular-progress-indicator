@@ -1,7 +1,8 @@
 ###  Build: 🏠 `5.0.0` - react-native-circular-progress-indicator
 
 ---
-- BREAKING: requires React >=19, React Native >=0.79 on the New Architecture, `react-native-reanimated` >=4.0.0, `react-native-svg` >=15.0.0, and the new peer dependency `react-native-worklets` >=0.5.0. Apps on the old architecture should stay on `4.x`. See [MIGRATION.md](MIGRATION.md).
+- BREAKING: requires React >=19, React Native >=0.79 on the New Architecture, `react-native-reanimated` >=4.1.0, `react-native-svg` >=15.0.0, and the new peer dependency `react-native-worklets` >=0.5.0. Apps on the old architecture should stay on `4.x`. See [MIGRATION.md](MIGRATION.md).
+- BREAKING, previously undocumented: a negative `value` now renders an empty ring (the arc fraction clamps to `[0, 1]`) instead of drawing the arc in reverse as in v4. See [MIGRATION.md](MIGRATION.md).
 - BREAKING: `react-native-redash` is no longer a dependency; remove it if nothing else in your app uses it.
 - BREAKING: bare React Native apps must switch the Babel plugin from `react-native-reanimated/plugin` to `react-native-worklets/plugin` (Expo's `babel-preset-expo` already handles this). See [MIGRATION.md](MIGRATION.md).
 - BREAKING: `activeStrokeWidth`/`inActiveStrokeWidth` now render at their true pixel size instead of being scaled down, so rings look slightly thicker at the same values. The outer box is still exactly `radius * 2`. See [MIGRATION.md](MIGRATION.md).
@@ -13,7 +14,7 @@
 - feat: export `CircularProgressProps` and `CircularProgressBaseProps` types from the package entry point.
 - feat: each `CircularProgress`/`CircularProgressBase` instance now generates its own unique SVG gradient/mask ids, so multiple instances rendered together no longer clobber each other's gradient or dashed mask.
 - fix: #98 gradient `activeStrokeColor`/`activeStrokeSecondaryColor` with an alpha component (`rgba(...)`, 8-digit hex) now renders with the correct opacity instead of being ignored.
-- fix: #104 / #116 the progress percentage now recalculates correctly when `maxValue` changes after mount.
+- fix: #104 / #116 the progress percentage now recalculates correctly when `maxValue` changes after mount (note: a `maxValue`-only change jumps the arc to the new fraction instantly rather than animating it).
 - fix: #115 `fontFamily` and other style keys in `titleStyle`/`subtitleStyle` are no longer silently overridden.
 - fix: #123 the dashed progress ring no longer reads as fully filled before reaching 100%.
 - fix: #128 the progress value text is now vertically centered.

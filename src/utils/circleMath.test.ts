@@ -27,6 +27,11 @@ describe('circleMath', () => {
     expect(getProgressFraction(5, 20, 10)).toBe(0.25); // initialValue > maxValue
   });
 
+  it('getProgressFraction guards against non-finite results', () => {
+    expect(getProgressFraction(NaN, 0, 100)).toBe(0);
+    expect(getProgressFraction(Infinity, 0, 100)).toBe(1);
+  });
+
   it('getStrokeDashoffset respects direction', () => {
     const C = getCircumference(55);
     expect(getStrokeDashoffset(C, 0.25, true)).toBeCloseTo(C * 0.75);

@@ -87,6 +87,21 @@ describe('ProgressValue styles (#115, #128)', () => {
     expect(flattened.fontSize).toBe(30);
   });
 
+  it('falls back to activeStrokeColor when progressValueColor is explicitly null', async () => {
+    const { getByTestId } = await render(
+      <Harness
+        initialValue={0}
+        activeStrokeColor="green"
+        // v4 treated `null` the same as not passing the prop.
+        progressValueColor={null as unknown as string}
+      />
+    );
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-value-text').props.style
+    );
+    expect(flattened.color).toBe('green');
+  });
+
   it('falls back to activeStrokeColor and radius/2 fontSize when nothing is set', async () => {
     const { getByTestId } = await render(
       <Harness initialValue={0} radius={60} activeStrokeColor="green" />

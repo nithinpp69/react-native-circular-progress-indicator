@@ -44,11 +44,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       subtitleStyle = {},
       subtitleColor,
       subtitleFontSize,
-      progressFormatter = (v: number) => {
-        'worklet';
-
-        return Math.round(v);
-      },
+      progressFormatter,
       allowFontScaling = true,
       dashedStrokeConfig = { count: 0, width: 0 },
       valuePrefixStyle = {},

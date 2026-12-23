@@ -39,7 +39,7 @@ before. Upgrading from v4? See [**Migrating from v4 to v5**](MIGRATION.md).
 |---|---|
 | React | >=19.0.0 |
 | React Native | >=0.79.0, **New Architecture enabled** |
-| react-native-reanimated | >=4.0.0 |
+| react-native-reanimated | >=4.1.0 |
 | react-native-worklets | >=0.5.0 |
 | react-native-svg | >=15.0.0 |
 
@@ -311,7 +311,7 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 />
 ```
 
-Make sure to mark this function as a worklet function. Read more about worklets at https://docs.swmansion.com/react-native-reanimated/docs/2.2.0/worklets/
+Make sure to mark this function as a worklet function. Read more about worklets at https://docs.swmansion.com/react-native-worklets/
 
 ![](examples/demo8.gif)
 #### Dashed circular progress

@@ -9806,7 +9806,7 @@ __metadata:
   peerDependencies:
     react: ">=19.0.0"
     react-native: ">=0.79.0"
-    react-native-reanimated: ">=4.0.0"
+    react-native-reanimated: ">=4.1.0"
     react-native-svg: ">=15.0.0"
     react-native-worklets: ">=0.5.0"
   languageName: unknown

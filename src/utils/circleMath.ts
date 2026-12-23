@@ -33,6 +33,9 @@ export function getProgressFraction(
   let denominator = Math.max(initialValue, maxValue);
   denominator = denominator <= 0 ? 1 : denominator;
   const fraction = value / denominator;
+  if (Number.isNaN(fraction)) {
+    return 0;
+  }
   return Math.min(1, Math.max(0, fraction));
 }
 

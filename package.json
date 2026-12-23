@@ -21,7 +21,9 @@
     "CHANGELOG.md",
     "MIGRATION.md",
     "!**/*.test.*",
-    "!**/__tests__"
+    "!**/__tests__",
+    "!src/testUtils.ts",
+    "!lib/**/testUtils.*"
   ],
   "workspaces": [
     "example"

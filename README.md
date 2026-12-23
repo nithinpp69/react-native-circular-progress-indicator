@@ -401,13 +401,13 @@ progressRef.current.reAnimate();
 | inActiveStrokeWidth         | inactive progress circle stroke width                                                 | Number                        | 10                  | false    |
 | duration                    | progress animation duration                                                           | Number                        | 500                 | false    |
 | delay                       | progress animation delay                                                              | Number                        | 0                   | false    |
-| maxValue                    | progress maximum value. Percentage calculation is based on the maximum value provided | String                        | 100                 | false    |
+| maxValue                    | progress maximum value. Percentage calculation is based on the maximum value provided | Number                        | 100                 | false    |
 | inActiveStrokeOpacity       | inactive progress circle opacity value                                                | Number                        | 1                   | false    |
 | rotation                    | rotate the progress ring by this value. Accepts a number from -360 to 360             | Number                        | 0                   | false    |
 | strokeLinecap               | progress stroke line cap                                                              | 'round' or 'butt' or 'square' | 'round'             | false    |
 | onAnimationComplete         | callback when animation is completed.                                                 | Function                      | ()=>null            | false    |
 | activeStrokeColor           | active progress circle color                                                          | String                        | '#2ecc71'         | false    |
-| activeStrokeSecondaryColor  | active progress secondary color. Use this to provide a gradient effect                | String                        | ''                  | false    |
+| activeStrokeSecondaryColor  | active progress secondary color. Use this to provide a gradient effect                | String or null                | null                | false    |
 | inActiveStrokeColor         | inactive progress circle color                                                        | String                        | 'rgba(0,0,0,0.3)' | false    |
 | clockwise                   | show ring progress clockwise or anti-clockwise. pass false to enable anti clock-wise  | Bool                          | true                | false    |
 | dashedStrokeConfig          | display the progress circle as dashed lines with customizable stroke count and width. | DashedStrokeConfigType        | { width: 0, count: 0 }| false  |
@@ -422,15 +422,15 @@ CircularProgress component accepts all CircularProgressBase props except the chi
 | Prop                        | Description                                                                           | Type                          | Default Value       | Required |
 | :--------------------------:|:--------------------------------------------------------------------------------------|:-----------------------------:|:-------------------:|:--------:|
 | title                       | title to display below the progress value                                             | String                        | ''                  | false    |
-| titleStyle                  | title text style                                                                      | Object                        | {}                  | false    |
+| titleStyle                  | title text style                                                                      | TextStyle                     | {}                  | false    |
 | titleColor                  | title text color                                                                      | String                        |                     | false    |
 | titleFontSize               | title text font size                                                                  | Number                        |                     | false    |
 | subtitle                    | subtitle to display below the progress value                                          | String                        | ''                  | false    |
-| subtitleStyle               | subtitle text style                                                                   | Object                        | {}                  | false    |
+| subtitleStyle               | subtitle text style                                                                   | TextStyle                     | {}                  | false    |
 | subtitleColor               | subtitle text color                                                                   | String                        |                     | false    |
 | subtitleFontSize            | subtitle text font size                                                               | Number                        |                     | false    |
 | progressValueColor          | progress value text color                                                             | String                        |                     | false    |
-| progressValueStyle          | progress value text style                                                             | Object                        | {}                  | false    |
+| progressValueStyle          | progress value text style                                                             | TextStyle                     | {}                  | false    |
 | progressValueFontSize       | progress value text font size                                                         | Number                        |                     | false    |
 | inActiveStrokeOpacity       | inactive progress circle opacity value                                                | Number                        | 1                   | false    |
 | valuePrefix                 | prefix value                                                                          | String                        | ''                  | false    |

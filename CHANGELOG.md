@@ -1,33 +1,27 @@
 ###  Build: 🏠 `5.0.0` - react-native-circular-progress-indicator
 
 ---
-#### ⚠️ Breaking changes
-- Requires React >=19, React Native >=0.79 on the **New Architecture**, `react-native-reanimated` >=4.0.0, `react-native-svg` >=15.0.0, and the new peer dependency `react-native-worklets` >=0.5.0. Apps on the old architecture should stay on `4.x`.
-- `react-native-redash` is no longer a dependency; remove it if nothing else in your app uses it.
-- Bare React Native apps must switch the Babel plugin from `react-native-reanimated/plugin` to `react-native-worklets/plugin` (Expo's `babel-preset-expo` already handles this).
-- `activeStrokeWidth`/`inActiveStrokeWidth` now render at their true pixel size (previously scaled down by `radius / (radius + strokeWidth)`), so rings look slightly thicker at the same values. The outer box is still exactly `radius * 2`.
-- `strokeLinecap` is now forced to `'butt'` whenever `dashedStrokeConfig` is active, regardless of the prop value (#123).
-- Explicit `titleColor`/`titleFontSize`/`subtitleColor`/`subtitleFontSize` props now always override the same keys in `titleStyle`/`subtitleStyle` (previously the style object could win). Non-conflicting style keys (e.g. `fontFamily`) now always apply.
-- `CircularProgressWithChild` is deprecated in favor of `CircularProgressBase` and will be removed in v6.
-- See [MIGRATION.md](MIGRATION.md) for full upgrade details.
-
-#### ✨ Added
-- `value` greater than `maxValue` now clamps the ring to a full circle while still displaying the real value as text.
-- Prop changes made after mount — `value`, `maxValue`, `clockwise`, `activeStrokeWidth`/`inActiveStrokeWidth`, `strokeColorConfig`, `progressFormatter`, `onAnimationComplete` — are now respected without needing a `key`-based remount.
-- Export `CircularProgressProps` and `CircularProgressBaseProps` types from the package entry point.
-- Each `CircularProgress`/`CircularProgressBase` instance now generates its own unique SVG gradient/mask ids, so multiple instances rendered together no longer clobber each other's gradient or dashed mask.
-
-#### 🐛 Fixed
-- #98: gradient `activeStrokeColor`/`activeStrokeSecondaryColor` with an alpha component (`rgba(...)`, 8-digit hex) now renders with the correct opacity instead of being ignored.
-- #102: a single-entry `strokeColorConfig` no longer crashes on mount (likely fixed — root cause reproduced and fixed, though the original report was never confirmed upstream).
-- #104 / #116: the progress percentage now recalculates correctly when `maxValue` changes after mount.
-- #106: realtime prop changes are now applied consistently across platforms.
-- #115: `fontFamily` and other style keys in `titleStyle`/`subtitleStyle` are no longer silently overridden.
-- #122: the progress no longer resets to 0 / fails to re-animate on refresh.
-- #123: the dashed progress ring no longer reads as fully filled before reaching 100%.
-- #128: the progress value text is now vertically centered.
-- The animated progress value text no longer freezes/snaps back to its initial value shortly after the animation settles on iOS.
-- Removed library console warnings on iOS/web from worklet ref captures and animated-props dependency arrays.
+- BREAKING: requires React >=19, React Native >=0.79 on the New Architecture, `react-native-reanimated` >=4.0.0, `react-native-svg` >=15.0.0, and the new peer dependency `react-native-worklets` >=0.5.0. Apps on the old architecture should stay on `4.x`. See [MIGRATION.md](MIGRATION.md).
+- BREAKING: `react-native-redash` is no longer a dependency; remove it if nothing else in your app uses it.
+- BREAKING: bare React Native apps must switch the Babel plugin from `react-native-reanimated/plugin` to `react-native-worklets/plugin` (Expo's `babel-preset-expo` already handles this). See [MIGRATION.md](MIGRATION.md).
+- BREAKING: `activeStrokeWidth`/`inActiveStrokeWidth` now render at their true pixel size instead of being scaled down, so rings look slightly thicker at the same values. The outer box is still exactly `radius * 2`. See [MIGRATION.md](MIGRATION.md).
+- BREAKING: `strokeLinecap` is now forced to `'butt'` whenever `dashedStrokeConfig` is active, regardless of the prop value (fix for #123).
+- BREAKING: explicit `titleColor`/`titleFontSize`/`subtitleColor`/`subtitleFontSize` props now always override the same keys in `titleStyle`/`subtitleStyle` (previously the style object could win). Non-conflicting style keys (e.g. `fontFamily`) now always apply. See [MIGRATION.md](MIGRATION.md).
+- deprecate: `CircularProgressWithChild` is deprecated in favor of `CircularProgressBase` and will be removed in v6.
+- feat: `value` greater than `maxValue` now clamps the ring to a full circle while still displaying the real value as text.
+- feat: prop changes made after mount — `value`, `maxValue`, `clockwise`, `activeStrokeWidth`/`inActiveStrokeWidth`, `strokeColorConfig`, `progressFormatter`, `onAnimationComplete` — are now respected without needing a `key`-based remount.
+- feat: export `CircularProgressProps` and `CircularProgressBaseProps` types from the package entry point.
+- feat: each `CircularProgress`/`CircularProgressBase` instance now generates its own unique SVG gradient/mask ids, so multiple instances rendered together no longer clobber each other's gradient or dashed mask.
+- fix: #98 gradient `activeStrokeColor`/`activeStrokeSecondaryColor` with an alpha component (`rgba(...)`, 8-digit hex) now renders with the correct opacity instead of being ignored.
+- fix: #104 / #116 the progress percentage now recalculates correctly when `maxValue` changes after mount.
+- fix: #115 `fontFamily` and other style keys in `titleStyle`/`subtitleStyle` are no longer silently overridden.
+- fix: #123 the dashed progress ring no longer reads as fully filled before reaching 100%.
+- fix: #128 the progress value text is now vertically centered.
+- fix: the animated progress value text no longer freezes/snaps back to its initial value shortly after the animation settles on iOS.
+- fix: removed library console warnings on iOS/web from worklet ref captures and animated-props dependency arrays.
+- fix (presumed — could not be confirmed against the original report): #102 a single-entry `strokeColorConfig` no longer crashes on mount; the exact crash signature described in the report was reproduced and fixed here, but the original report itself was never confirmed upstream.
+- fix (presumed — could not be confirmed against the original report): #106 realtime prop changes now apply consistently on both platforms; the likely root cause (stale closures over changed props) is gone, but no Android-specific repro was available to confirm.
+- fix (presumed — could not be confirmed against the original report): #122 the progress no longer resets to 0 / fails to re-animate on screen refresh.
 
 ###  Build: 🏠 `4.4.0` - react-native-circular-progress-indicator
 

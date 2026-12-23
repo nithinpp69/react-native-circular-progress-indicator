@@ -50,7 +50,7 @@ manual plugin entry is needed.
 
 ```diff
 - "react-native-redash": "^16.0.0",
-- "react-native-reanimated": "^2.0.0" | "^3.0.0",
+- "react-native-reanimated": "^2.0.0", // or "^3.0.0"
 + "react-native-reanimated": ">=4.0.0",
 + "react-native-worklets": ">=0.5.0",
   "react-native-svg": ">=15.0.0",

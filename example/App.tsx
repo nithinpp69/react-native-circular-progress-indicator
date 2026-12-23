@@ -8,6 +8,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 
 import { Segmented } from './src/components/ui';
+import Embed, { getEmbedParams } from './src/embed';
 import PlaygroundScreen from './src/screens/PlaygroundScreen';
 import QAScreen from './src/screens/QAScreen';
 import ShowcaseScreen from './src/screens/ShowcaseScreen';
@@ -20,8 +21,15 @@ type Tab = (typeof TABS)[number];
 const TOP_INSET =
   Platform.OS === 'android' ? (RNStatusBar.currentHeight ?? 24) + 8 : 60;
 
+// Docs-site iframes load the app with `?view=...` (web only).
+const embedParams = getEmbedParams();
+
 export default function App() {
   const [tab, setTab] = useState<Tab>('Showcase');
+
+  if (embedParams) {
+    return <Embed params={embedParams} />;
+  }
 
   return (
     <View style={styles.root}>

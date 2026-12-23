@@ -5,7 +5,13 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['lib/**', 'node_modules/**', 'example/**', 'coverage/**'],
+    ignores: [
+      'lib/**',
+      'node_modules/**',
+      'example/**',
+      'coverage/**',
+      'site/**',
+    ],
   },
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

@@ -44,7 +44,9 @@
     "example:ios": "yarn workspace example ios",
     "example:android": "yarn workspace example android",
     "example:web": "yarn workspace example web",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "docs:build": "node scripts/build-docs.mjs",
+    "docs:preview": "yarn docs:build && python3 -m http.server 4173 --directory site"
   },
   "repository": {
     "name": "GitHub",

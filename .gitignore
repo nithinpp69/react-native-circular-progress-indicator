@@ -43,3 +43,5 @@ example/web-build/
 example/ios/
 example/android/
 example/expo-env.d.ts
+# Docs site build output
+/site

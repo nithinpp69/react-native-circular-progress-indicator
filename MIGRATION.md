@@ -222,8 +222,9 @@ ellipsis). Configure it with `ellipsizeConfig`:
 ## New exported types
 
 `CircularProgressProps`, `CircularProgressBaseProps`, `ThumbConfigType`,
-`EllipsizeConfigType` and `EllipsizeMode` are now exported from the package
-entry point, for typing wrapper components or prop objects:
+`EllipsizeConfigType`, `EllipsizeMode`, `StaticCircularProgressProps` and
+`StaticCircularProgressBaseProps` are now exported from the package entry
+point, for typing wrapper components or prop objects:
 
 ```ts
 import type {

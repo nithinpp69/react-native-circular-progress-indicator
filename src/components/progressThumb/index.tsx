@@ -29,6 +29,30 @@ type ProgressThumbProps = {
  * the rotated ring, so custom content stays upright while `rotation` is
  * applied to its position.
  */
+/** Box (anchor) and default knob styles shared by the animated and static thumbs. */
+export function getThumbStyles(
+  radius: number,
+  strokeWidth: number,
+  thumbConfig: ThumbConfigType
+) {
+  const size = thumbConfig.size ?? strokeWidth * 1.6;
+  return {
+    anchorStyle: {
+      width: size,
+      height: size,
+      left: radius - size / 2,
+      top: radius - size / 2,
+    },
+    knobStyle: {
+      width: size,
+      height: size,
+      borderRadius: size / 2,
+      backgroundColor: thumbConfig.color ?? COLORS.WHITE,
+      borderWidth: thumbConfig.borderWidth ?? 2,
+    },
+  };
+}
+
 const ProgressThumb: React.FC<ProgressThumbProps> = ({
   progressFraction,
   animatedStrokeColor,
@@ -42,29 +66,11 @@ const ProgressThumb: React.FC<ProgressThumbProps> = ({
   thumbConfig = {},
   renderThumb,
 }: ProgressThumbProps) => {
-  const size = thumbConfig.size ?? strokeWidth * 1.6;
+  const { anchorStyle, knobStyle } = useMemo(
+    () => getThumbStyles(radius, strokeWidth, thumbConfig),
+    [radius, strokeWidth, thumbConfig]
+  );
   const explicitBorderColor = thumbConfig.borderColor;
-
-  const anchorStyle = useMemo(
-    () => ({
-      width: size,
-      height: size,
-      left: radius - size / 2,
-      top: radius - size / 2,
-    }),
-    [radius, size]
-  );
-
-  const knobStyle = useMemo(
-    () => ({
-      width: size,
-      height: size,
-      borderRadius: size / 2,
-      backgroundColor: thumbConfig.color ?? COLORS.WHITE,
-      borderWidth: thumbConfig.borderWidth ?? 2,
-    }),
-    [size, thumbConfig.color, thumbConfig.borderWidth]
-  );
 
   const sweep = getArcSweep(arcSweepAngle);
   const positionStyle = useAnimatedStyle(() => {
@@ -87,7 +93,7 @@ const ProgressThumb: React.FC<ProgressThumbProps> = ({
     <Animated.View
       testID="progress-thumb"
       pointerEvents="none"
-      style={[styles.anchor, anchorStyle, positionStyle]}>
+      style={[thumbStyles.anchor, anchorStyle, positionStyle]}>
       {renderThumb ? (
         renderThumb()
       ) : (
@@ -100,7 +106,7 @@ const ProgressThumb: React.FC<ProgressThumbProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+export const thumbStyles = StyleSheet.create({
   anchor: {
     position: 'absolute',
     alignItems: 'center',

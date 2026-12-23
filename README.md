@@ -24,6 +24,7 @@ Every recipe and prop, running live in your browser.
 - 🎞️ Smooth UI-thread animations, with `play` / `pause` / `reAnimate`
 - 🌈 Gradients, dashed rings, and stroke colors that change with the value
 - 🔤 Title, subtitle, prefix/suffix and a custom value formatter
+- 📋 `StaticCircularProgress` for long lists: identical look, no animation cost
 - 🌗 Gauges and half rings: any arc from 0–360° with `arcSweepAngle`
 - 🎯 A thumb at the tip of the arc: a knob or your own icon
 - 🧩 `CircularProgressBase` for your own content, including nested rings

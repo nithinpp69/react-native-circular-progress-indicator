@@ -183,7 +183,10 @@ interface BaseProgressCircleProps extends CircleGradientProps {
 }
 
 interface ProgressCircleProps extends BaseProgressCircleProps {
-  animatedCircleProps: AnimatedProps<CircleProps>;
+  /** Animated arc props (animated components). */
+  animatedCircleProps?: AnimatedProps<CircleProps>;
+  /** Final arc for the static components; replaces `animatedCircleProps`. */
+  staticProgress?: { strokeDashoffset: number; stroke?: string };
   arcSweepAngle?: number;
   clockwise?: boolean;
 }
@@ -420,6 +423,22 @@ interface CircularProgressProps extends BaseCircularProgressProps {
   valueSuffixStyle?: TextStyle;
 }
 
+type StaticOmitted =
+  | 'initialValue'
+  | 'duration'
+  | 'delay'
+  | 'startInPausedState'
+  | 'onAnimationComplete';
+
+/** Props of `StaticCircularProgressBase`: no animation props, no ref. */
+type StaticCircularProgressBaseProps = Omit<
+  CircularProgressBaseProps,
+  StaticOmitted
+>;
+
+/** Props of `StaticCircularProgress`: no animation props, no ref. */
+type StaticCircularProgressProps = Omit<CircularProgressProps, StaticOmitted>;
+
 type ProgressValueProps = {
   initialValue: number;
   radius?: number;
@@ -470,5 +489,7 @@ export type {
   ThumbConfigType,
   EllipsizeConfigType,
   EllipsizeMode,
+  StaticCircularProgressProps,
+  StaticCircularProgressBaseProps,
   ProgressRef,
 };

@@ -33,6 +33,7 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
   inActiveStrokeOpacity = 1,
   dashedStrokeConfig,
   animatedCircleProps,
+  staticProgress,
   arcSweepAngle = 360,
   clockwise = true,
 }: ProgressCircleProps) => {
@@ -131,24 +132,39 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
             strokeDasharray={arcDashArray}
             strokeLinecap={partial ? activeStrokeLinecap : undefined}
           />
-          <AnimatedCircle
-            testID="progress-circle-active"
-            cx="50%"
-            cy="50%"
-            stroke={strokeColor}
-            strokeWidth={activeStrokeWidth}
-            r={circleRadius}
-            fill={COLORS.TRANSPARENT}
-            strokeDasharray={arcDashArray ?? circleCircumference}
-            strokeLinecap={activeStrokeLinecap}
-            // Reanimated 4's AnimatedComponent prop types expect its newer
-            // CSS-animation-flavoured `animatedProps` shape; the plain object
-            // returned by `useAnimatedProps` (and threaded through our own
-            // `AnimatedProps<CircleProps>` prop contract) is handled correctly
-            // at runtime but doesn't structurally match that type.
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            animatedProps={animatedCircleProps as any}
-          />
+          {staticProgress ? (
+            <Circle
+              testID="progress-circle-active"
+              cx="50%"
+              cy="50%"
+              stroke={staticProgress.stroke ?? strokeColor}
+              strokeWidth={activeStrokeWidth}
+              r={circleRadius}
+              fill={COLORS.TRANSPARENT}
+              strokeDasharray={arcDashArray ?? circleCircumference}
+              strokeDashoffset={staticProgress.strokeDashoffset}
+              strokeLinecap={activeStrokeLinecap}
+            />
+          ) : (
+            <AnimatedCircle
+              testID="progress-circle-active"
+              cx="50%"
+              cy="50%"
+              stroke={strokeColor}
+              strokeWidth={activeStrokeWidth}
+              r={circleRadius}
+              fill={COLORS.TRANSPARENT}
+              strokeDasharray={arcDashArray ?? circleCircumference}
+              strokeLinecap={activeStrokeLinecap}
+              // Reanimated 4's AnimatedComponent prop types expect its newer
+              // CSS-animation-flavoured `animatedProps` shape; the plain object
+              // returned by `useAnimatedProps` (and threaded through our own
+              // `AnimatedProps<CircleProps>` prop contract) is handled correctly
+              // at runtime but doesn't structurally match that type.
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              animatedProps={animatedCircleProps as any}
+            />
+          )}
         </G>
       )}
     </Svg>

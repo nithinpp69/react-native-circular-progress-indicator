@@ -1,24 +1,52 @@
 {
   "name": "react-native-circular-progress-indicator",
-  "version": "4.4.2",
+  "version": "5.0.0",
   "description": "React Native customizable circular progress indicator",
-  "main": "lib/commonjs/index",
-  "module": "lib/module/index",
-  "types": "lib/typescript/index.d.ts",
-  "react-native": "src/index",
+  "main": "./lib/commonjs/index.js",
+  "module": "./lib/module/index.js",
+  "types": "./lib/typescript/commonjs/index.d.ts",
+  "react-native": "./src/index.ts",
+  "source": "./src/index.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/typescript/module/index.d.ts",
+        "default": "./lib/module/index.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/index.d.ts",
+        "default": "./lib/commonjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "src",
     "lib",
-    "!**/__tests__"
+    "CHANGELOG.md",
+    "MIGRATION.md",
+    "!**/*.test.*",
+    "!**/__tests__",
+    "!src/testUtils.ts",
+    "!lib/**/testUtils.*"
+  ],
+  "workspaces": [
+    "example"
   ],
   "scripts": {
-    "test": "jest --forceExit",
-    "lint": "eslint --ext .ts,.tsx . --max-warnings 0",
-    "lint:fix": "eslint --ext .ts,.tsx . --fix",
-    "tsc": "tsc",
-    "ci": "yarn lint && yarn tsc",
-    "build": "bob build",
-    "prepare": "yarn build && husky install"
+    "test": "jest",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "clean": "rm -rf lib",
+    "prepare": "bob build",
+    "release": "release-it",
+    "example": "yarn workspace example start",
+    "example:ios": "yarn workspace example ios",
+    "example:android": "yarn workspace example android",
+    "example:web": "yarn workspace example web",
+    "test:coverage": "jest --coverage",
+    "docs:build": "node scripts/build-docs.mjs",
+    "docs:preview": "yarn docs:build && python3 -m http.server 4173 --directory site"
   },
   "repository": {
     "name": "GitHub",
@@ -26,10 +54,11 @@
     "url": "git+https://github.com/nithinpp69/react-native-circular-progress-indicator.git"
   },
   "peerDependencies": {
-    "react": ">=16.8.0",
-    "react-native": ">=0.59.0",
-    "react-native-reanimated": ">=2.2.0",
-    "react-native-svg": ">=12.1.1"
+    "react": ">=19.0.0",
+    "react-native": ">=0.79.0",
+    "react-native-reanimated": ">=4.1.0",
+    "react-native-svg": ">=15.0.0",
+    "react-native-worklets": ">=0.5.0"
   },
   "author": "Nithin P P <nithinpp69@gmail.com>",
   "license": "MIT",
@@ -38,37 +67,28 @@
   },
   "homepage": "https://github.com/nithinpp69/react-native-circular-progress-indicator.git",
   "devDependencies": {
-    "@babel/core": "^7.18.5",
-    "@babel/preset-env": "^7.10.2",
-    "@babel/preset-react": "^7.10.1",
-    "@babel/runtime": "^7.18.3",
-    "@react-native-community/eslint-config": "^3.0.3",
-    "@testing-library/react-native": "^10.1.1",
-    "@types/jest": "^28.1.3",
-    "@types/react-native": "^0.69.1",
-    "@types/react-test-renderer": "^18.0.0",
-    "babel-eslint": "^10.1.0",
-    "babel-jest": "^28.1.0",
-    "babel-plugin-module-resolver": "^4.1.0",
-    "babel-plugin-transform-export-extensions": "^6.22.0",
-    "eslint": "^8.18.0",
-    "eslint-plugin-import": "^2.26.0",
-    "husky": "^8.0.1",
-    "jest": "^28.1.0",
-    "metro-react-native-babel-preset": "^0.71.1",
-    "prettier": "^2.7.1",
-    "react": "17.0.2",
-    "react-dom": "^17.0.2",
-    "react-native": "0.68.2",
-    "react-native-builder-bob": "^0.18.3",
-    "react-native-gesture-handler": "^1.10.3",
-    "react-native-reanimated": "^2.3.2",
-    "react-native-svg": "^12.1.1",
-    "react-test-renderer": "16.13.1",
-    "typescript": "^4.7.4"
-  },
-  "resolutions": {
-    "@types/react": "^17"
+    "@babel/core": "^7.29.21",
+    "@react-native/babel-preset": "0.88.2",
+    "@react-native/jest-preset": "0.88.2",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.3",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-builder-bob": "^0.44.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-svg": "15.16.0",
+    "react-native-worklets": "0.13.3",
+    "release-it": "^21.3.0",
+    "test-renderer": "^1.3.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0"
   },
   "keywords": [
     "react-native",
@@ -93,8 +113,18 @@
     "source": "src",
     "output": "lib",
     "targets": [
-      "commonjs",
-      "module",
+      [
+        "commonjs",
+        {
+          "esm": true
+        }
+      ],
+      [
+        "module",
+        {
+          "esm": true
+        }
+      ],
       [
         "typescript",
         {
@@ -104,7 +134,7 @@
     ]
   },
   "jest": {
-    "preset": "react-native",
+    "preset": "@react-native/jest-preset",
     "moduleFileExtensions": [
       "ts",
       "tsx",
@@ -114,19 +144,42 @@
       "node"
     ],
     "testEnvironment": "node",
+    "testEnvironmentOptions": {
+      "globalsCleanup": "off"
+    },
     "clearMocks": true,
-    "setupFilesAfterEnv": [
+    "setupFiles": [
       "<rootDir>/jest.setup.js"
     ],
-    "setupFiles": [
+    "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.js"
     ],
     "modulePathIgnorePatterns": [
       "<rootDir>/lib/"
     ],
-    "transformIgnorePatterns": []
+    "testPathIgnorePatterns": [
+      "<rootDir>/node_modules/",
+      "<rootDir>/lib/",
+      "<rootDir>/example/"
+    ],
+    "resolver": "react-native-reanimated/jest/resolver",
+    "transformIgnorePatterns": [
+      "node_modules/(?!(react-native|@react-native|react-native-reanimated|react-native-worklets|react-native-svg)/)"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/*.test.{ts,tsx}",
+      "!src/testUtils.ts",
+      "!src/types/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
+    }
   },
-  "dependencies": {
-    "react-native-redash": "*"
-  }
+  "packageManager": "yarn@4.19.0"
 }

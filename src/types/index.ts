@@ -1,7 +1,6 @@
 import type React from 'react';
 import type { TextInputProps, TextStyle } from 'react-native';
-import type { AnimateProps } from 'react-native-reanimated';
-import type Animated from 'react-native-reanimated';
+import type { AnimatedProps, SharedValue } from 'react-native-reanimated';
 import type { CircleProps } from 'react-native-svg';
 
 type StrokeLineCapType = 'butt' | 'round' | 'square';
@@ -35,18 +34,80 @@ type CircleGradientProps = {
   activeStrokeSecondaryColor?: string | null;
 };
 
+interface CircleGradientComponentProps extends CircleGradientProps {
+  /**
+   * Unique svg element id for this instance's `<LinearGradient>`,
+   * generated per `CircularProgress` instance (see `useSvgId`) so
+   * multiple instances rendered in the same tree never share (or
+   * clobber) one another's gradient definition.
+   */
+  id: string;
+}
+
 interface DashedCircleProps {
+  /**
+   * Unique svg element id for this instance's `<Mask>`, generated per
+   * `CircularProgress` instance (see `useSvgId`) so multiple instances
+   * rendered in the same tree never share (or clobber) one another's
+   * dash mask.
+   */
+  id: string;
   circleCircumference: number;
-  inActiveStrokeWidth: number;
-  activeStrokeWidth: number;
-  inactiveCircleRadius: number;
-  activeCircleRadius: number;
+  /** Visible arc in degrees (see `arcSweepAngle`). */
+  sweep?: number;
+  strokeWidth: number;
+  circleRadius: number;
   dashedStrokeConfig?: DashedStrokeConfigType;
 }
 
 type StrokeColorConfigType = {
   value: number;
   color: string;
+};
+
+type EllipsizeMode = 'head' | 'middle' | 'tail' | 'clip';
+
+type EllipsizeConfigType = {
+  /**
+   * How the value prefix/suffix are truncated when the value row is too wide
+   * (only with `valueOverflow: 'ellipsize'`; the number itself never is).
+   * @default 'middle'
+   */
+  value?: EllipsizeMode;
+  /** @default 'middle' */
+  title?: EllipsizeMode;
+  /** @default 'middle' */
+  subtitle?: EllipsizeMode;
+  /**
+   * What to do when the value row (prefix + number + suffix) is wider than
+   * the circle: `'ellipsize'` truncates the prefix/suffix, `'shrink'` scales
+   * the whole row down to fit.
+   * @default 'ellipsize'
+   */
+  valueOverflow?: 'ellipsize' | 'shrink';
+};
+
+type ThumbConfigType = {
+  /**
+   * Diameter of the thumb.
+   * @default 1.6 x the larger stroke width
+   */
+  size?: number;
+  /**
+   * Fill color of the default knob.
+   * @default '#ffffff'
+   */
+  color?: string;
+  /**
+   * Border color of the default knob.
+   * @default the current stroke color (follows `strokeColorConfig`)
+   */
+  borderColor?: string;
+  /**
+   * Border width of the default knob.
+   * @default 2
+   */
+  borderWidth?: number;
 };
 
 interface BaseProgressCircleProps extends CircleGradientProps {
@@ -66,6 +127,11 @@ interface BaseProgressCircleProps extends CircleGradientProps {
   radius?: number;
   /**
    * progress stroke line cap.
+   *
+   * Ignored (treated as `'butt'`) whenever `dashedStrokeConfig` is active:
+   * a `round` cap on the active circle bleeds past the progress tip and
+   * the arc's start point, which would otherwise bridge the dash gaps
+   * near max value. See #123.
    */
   strokeLinecap?: StrokeLineCapType;
   /**
@@ -117,10 +183,34 @@ interface BaseProgressCircleProps extends CircleGradientProps {
 }
 
 interface ProgressCircleProps extends BaseProgressCircleProps {
-  animatedCircleProps: AnimateProps<CircleProps>;
+  /** Animated arc props (animated components). */
+  animatedCircleProps?: AnimatedProps<CircleProps>;
+  /** Final arc for the static components; replaces `animatedCircleProps`. */
+  staticProgress?: { strokeDashoffset: number; stroke?: string };
+  arcSweepAngle?: number;
+  clockwise?: boolean;
 }
 
 interface BaseCircularProgressProps extends BaseProgressCircleProps {
+  /**
+   * How much of the circle the ring covers, in degrees (0-360). Less than
+   * 360 draws a gauge-style arc with its gap centered at the bottom; combine
+   * with `rotation` to move the gap (e.g. 180 + rotation 180 = a half ring
+   * opening upward). The track, progress, dashes and thumb all follow the arc.
+   * @default 360
+   */
+  arcSweepAngle?: number;
+  /**
+   * Show a thumb (knob) at the tip of the progress arc. Pass `{}` for the
+   * default knob, or customize its size and colors. Display-only.
+   */
+  thumbConfig?: ThumbConfigType;
+  /**
+   * Render custom content (icon, emoji, avatar...) at the tip of the progress
+   * arc instead of the default knob. Centered on the tip and kept upright;
+   * `thumbConfig.size` sets the box it is centered in.
+   */
+  renderThumb?: () => React.ReactNode;
   /**
    * progress percentage of the circle. Any change in
    * this value will trigger the animation.
@@ -173,7 +263,7 @@ interface BaseCircularProgressProps extends BaseProgressCircleProps {
   /**
    * Use this to render the progress circle initially without any animation.
    * This will by default pause the progress animation and the progress will
-   * be kept at zero.
+   * be kept at `initialValue`.
    * The component can be animated again by calling the `reAnimate` or `play`
    * function.
    *
@@ -198,6 +288,12 @@ interface CircularProgressBaseProps extends BaseCircularProgressProps {
 }
 
 interface CircularProgressProps extends BaseCircularProgressProps {
+  /**
+   * Truncation of the value prefix/suffix, title and subtitle, and how an
+   * over-wide value row is fitted. All text is kept inside the circle; every
+   * field defaults to `'middle'` ellipsis.
+   */
+  ellipsizeConfig?: EllipsizeConfigType;
   /**
    * title to display below the progress value. This
    * is useful if you want to display a title below the
@@ -300,9 +396,8 @@ interface CircularProgressProps extends BaseCircularProgressProps {
    * function to format the progress value.
    * By default, the value is rounded to the nearest integer.
    * Make sure to define it as a worklet function.
-   * https://docs.swmansion.com/react-native-reanimated/docs/2.2.0/worklets/
+   * https://docs.swmansion.com/react-native-worklets/
    */
-  // eslint-disable-next-line no-unused-vars
   progressFormatter?: (v: number) => number | string;
   /**
    * specifies whether fonts should scale to respect Text Size
@@ -328,6 +423,22 @@ interface CircularProgressProps extends BaseCircularProgressProps {
   valueSuffixStyle?: TextStyle;
 }
 
+type StaticOmitted =
+  | 'initialValue'
+  | 'duration'
+  | 'delay'
+  | 'startInPausedState'
+  | 'onAnimationComplete';
+
+/** Props of `StaticCircularProgressBase`: no animation props, no ref. */
+type StaticCircularProgressBaseProps = Omit<
+  CircularProgressBaseProps,
+  StaticOmitted
+>;
+
+/** Props of `StaticCircularProgress`: no animation props, no ref. */
+type StaticCircularProgressProps = Omit<CircularProgressProps, StaticOmitted>;
+
 type ProgressValueProps = {
   initialValue: number;
   radius?: number;
@@ -335,9 +446,19 @@ type ProgressValueProps = {
   progressValueColor?: string;
   progressValueStyle?: TextStyle;
   progressValueFontSize?: number;
-  progressValue: Animated.SharedValue<string>;
-  animatedTextProps: AnimateProps<TextInputProps>;
+  progressValue: SharedValue<string>;
+  animatedTextProps: AnimatedProps<TextInputProps>;
   allowFontScaling?: boolean;
+  /**
+   * Widest label the value will show; sizes the value box so the animated
+   * text never has to grow mid-animation. Defaults to `initialValue`.
+   */
+  sizerText?: string;
+  /**
+   * Horizontal alignment of the value inside its reserved box, so a shorter
+   * number hugs an adjacent prefix/suffix. Defaults to `'center'`.
+   */
+  valueAlign?: 'left' | 'center' | 'right';
 };
 
 type ProgressRef = {
@@ -357,6 +478,7 @@ type ProgressRef = {
 
 export type {
   CircleGradientProps,
+  CircleGradientComponentProps,
   ProgressCircleProps,
   CircularProgressBaseProps,
   CircularProgressProps,
@@ -364,5 +486,10 @@ export type {
   DashedStrokeConfigType,
   ProgressValueProps,
   StrokeColorConfigType,
+  ThumbConfigType,
+  EllipsizeConfigType,
+  EllipsizeMode,
+  StaticCircularProgressProps,
+  StaticCircularProgressBaseProps,
   ProgressRef,
 };

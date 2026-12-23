@@ -1,21 +1,34 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { Platform, processColor } from 'react-native';
 import {
-  createAnimatedPropAdapter,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
+import {
   Easing,
   interpolateColor,
-  processColor,
-  runOnJS,
   useAnimatedProps,
   useDerivedValue,
   useSharedValue,
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { withPause } from 'react-native-redash';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import type { StrokeColorConfigType } from '../types';
-
-import useCircleValues from './useCircleValues';
+import { getStrokeColorStops } from '../utils/strokeColor';
+import { withPause } from '../utils/withPause';
+import {
+  getCircleRadius,
+  getCircumference,
+  getProgressFraction,
+  getArcDashoffset,
+  getArcLength,
+  getArcSweep,
+  getStrokeWidth,
+} from '../utils/circleMath';
 
 export interface UseAnimatedValueProps {
   value: number;
@@ -28,10 +41,10 @@ export interface UseAnimatedValueProps {
   activeStrokeWidth?: number;
   inActiveStrokeWidth?: number;
   clockwise?: boolean;
+  arcSweepAngle?: number;
   startInPausedState?: boolean;
   valueSuffix?: string;
   valuePrefix?: string;
-  // eslint-disable-next-line no-unused-vars
   progressFormatter?: (v: number) => number | string;
   strokeColorConfig?: StrokeColorConfigType[];
 }
@@ -41,134 +54,194 @@ type Config = {
   stroke?: string | number;
 };
 
+// react-native-svg's web setNativeProps only applies an animated `stroke`
+// given as a processed color ({ payload: int32 }) and silently drops plain
+// color strings; native accepts the string. Web runs animated props on the JS
+// thread, so this plain function is safe there; on native it is never
+// captured (see `toWebStroke` below), keeping the worklet closure copyable.
+const processedStroke = (color: string) => ({
+  type: 0,
+  payload: processColor(color),
+});
+
+export const defaultProgressFormatter = (v: number) => {
+  'worklet';
+
+  return Math.round(v);
+};
+
+/**
+ * Drives the progress animation.
+ *
+ * Every prop is reactive after mount (see "Behavior details" in the v5 spec):
+ * - a new `value` animates from the current animated position to the new
+ *   target over `duration`, with `delay` re-applied;
+ * - `onAnimationComplete` fires only when an animation reaches its target
+ *   (not when interrupted by a newer value) and always calls the latest prop;
+ * - while paused, a new `value` replaces the target but stays paused;
+ * - `reAnimate()` restarts from the current `initialValue`, un-paused.
+ *   `initialValue` changes have no effect until then.
+ */
 export default function useAnimatedValue({
   initialValue = 0,
   radius = 60,
   maxValue = 100,
-  clockwise,
+  arcSweepAngle = 360,
   startInPausedState,
   delay = 0,
   value,
   duration,
-  onAnimationComplete = () => null,
+  onAnimationComplete,
   activeStrokeWidth = 10,
   inActiveStrokeWidth = 10,
-  progressFormatter = (v: number) => {
-    'worklet';
-
-    return Math.round(v);
-  },
+  progressFormatter = defaultProgressFormatter,
   strokeColorConfig = undefined,
 }: UseAnimatedValueProps) {
-  const paused = useSharedValue(<boolean>startInPausedState);
+  const paused = useSharedValue(!!startInPausedState);
   const animatedValue = useSharedValue(initialValue);
-  const { circleCircumference } = useCircleValues({
-    radius,
-    activeStrokeWidth,
-    inActiveStrokeWidth,
-  });
+  // The initialValue the current run started from. Only (re)set on mount and
+  // by reAnimate(), so a changed `initialValue` prop doesn't move the arc.
+  const startValue = useSharedValue(initialValue);
 
-  const pause = useCallback(() => {
-    paused.value = true;
-  }, [paused]);
-
-  const play = useCallback(() => {
-    paused.value = false;
-  }, [paused]);
-
-  const resetAnimatedValue = useCallback(() => {
-    // reset the paused state to false regardless of the value of
-    // startInPausedState, as calling reAnimate is expected to restart
-    // the animation.
-    paused.value = false;
-    animatedValue.value = initialValue;
-  }, [animatedValue, initialValue, paused]);
-
-  const animateValue = useCallback(() => {
-    animatedValue.value = withPause(
-      withDelay(
-        delay,
-        withTiming(value, { duration, easing: Easing.linear }, isFinished => {
-          if (isFinished) {
-            runOnJS(onAnimationComplete)?.();
-          }
-        })
+  const circleCircumference = useMemo(
+    () =>
+      getCircumference(
+        getCircleRadius(
+          radius,
+          getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)
+        )
       ),
-      paused
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animatedValue, delay, duration, paused, value]);
+    [radius, activeStrokeWidth, inActiveStrokeWidth]
+  );
 
-  const reAnimate = () => {
-    resetAnimatedValue();
-    animateValue();
-  };
+  const arcLength = getArcLength(
+    circleCircumference,
+    getArcSweep(arcSweepAngle)
+  );
 
-  const sortedStrokeColors = useMemo(() => {
-    if (!strokeColorConfig) {
-      return null;
-    }
-    return strokeColorConfig.sort((a, b) => a.value - b.value);
-  }, [strokeColorConfig]);
+  // Latest props for the stable imperative methods and the completion
+  // callback, so neither ever sees a stale closure.
+  const latest = useRef({ value, delay, duration, initialValue });
+  const onAnimationCompleteRef = useRef(onAnimationComplete);
+  useEffect(() => {
+    latest.current = { value, delay, duration, initialValue };
+  });
+  // useLayoutEffect (not useEffect) so the ref is updated/cleared
+  // synchronously around commit: the completion callback crosses from the
+  // worklet thread via scheduleOnRN, a hop that isn't ordered against
+  // React's own effect scheduling, so a completion that lands just after
+  // unmount must find the ref already cleared rather than racing a
+  // not-yet-run cleanup.
+  useLayoutEffect(() => {
+    onAnimationCompleteRef.current = onAnimationComplete;
+    return () => {
+      onAnimationCompleteRef.current = undefined;
+    };
+  }, [onAnimationComplete]);
 
-  const colors = useMemo(() => {
-    if (!sortedStrokeColors) {
-      return null;
-    }
-    return sortedStrokeColors.map(item => item.color);
-  }, [sortedStrokeColors]);
+  // Plain JS function with a stable identity; the worklet below hands it to
+  // scheduleOnRN, and it reads the latest callback on the RN thread.
+  const notifyAnimationComplete = useCallback(() => {
+    onAnimationCompleteRef.current?.();
+  }, []);
 
-  const values = useMemo(() => {
-    if (!sortedStrokeColors) {
-      return null;
-    }
-    return sortedStrokeColors.map(item => item.value);
-  }, [sortedStrokeColors]);
-
-  const animatedCircleProps = useAnimatedProps(
-    () => {
-      let biggestValue: number = Math.max(initialValue, maxValue);
-      biggestValue = biggestValue <= 0 ? 1 : biggestValue;
-      const maxPercentage: number = clockwise
-        ? (100 * animatedValue.value) / biggestValue
-        : (100 * -animatedValue.value) / biggestValue;
-      const config: Config = {
-        strokeDashoffset:
-          circleCircumference - (circleCircumference * maxPercentage) / 100,
-      };
-      const strokeColor =
-        colors && values
-          ? interpolateColor(animatedValue.value, values, colors)
-          : undefined;
-      if (strokeColor) {
-        config.stroke = strokeColor;
-      }
-      return config;
+  const animateTo = useCallback(
+    (toValue: number, delayMs: number, durationMs?: number) => {
+      animatedValue.set(
+        withPause(
+          withDelay(
+            delayMs,
+            withTiming(
+              toValue,
+              { duration: durationMs, easing: Easing.linear },
+              isFinished => {
+                if (isFinished) {
+                  scheduleOnRN(notifyAnimationComplete);
+                }
+              }
+            )
+          ),
+          paused
+        )
+      );
     },
-    [],
-    createAnimatedPropAdapter(
-      props => {
-        if (Object.keys(props).includes('stroke')) {
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-ignore
-          props.stroke = { type: 0, payload: processColor(props.stroke) };
-        }
-      },
-      ['stroke']
-    )
+    [animatedValue, paused, notifyAnimationComplete]
   );
 
   useEffect(() => {
-    animateValue();
-  }, [animateValue]);
+    animateTo(value, delay, duration);
+  }, [animateTo, value, delay, duration]);
 
+  const pause = useCallback(() => {
+    paused.set(true);
+  }, [paused]);
+
+  const play = useCallback(() => {
+    paused.set(false);
+  }, [paused]);
+
+  const reAnimate = useCallback(() => {
+    const current = latest.current;
+    // reset the paused state to false regardless of the value of
+    // startInPausedState, as calling reAnimate is expected to restart
+    // the animation.
+    paused.set(false);
+    startValue.set(current.initialValue);
+    animatedValue.set(current.initialValue);
+    animateTo(current.value, current.delay, current.duration);
+  }, [animateTo, animatedValue, paused, startValue]);
+
+  const { colors, values, staticColor } = useMemo(
+    () => getStrokeColorStops(strokeColorConfig),
+    [strokeColorConfig]
+  );
+
+  // Shared by the arc and the thumb so they can never drift apart.
+  const progressFraction = useDerivedValue(() =>
+    getProgressFraction(animatedValue.value, startValue.value, maxValue)
+  );
+  const animatedStrokeColor = useDerivedValue(
+    () =>
+      staticColor ??
+      (colors && values
+        ? interpolateColor(animatedValue.value, values, colors)
+        : undefined)
+  );
+
+  const toWebStroke = Platform.OS === 'web' ? processedStroke : undefined;
+
+  const animatedCircleProps = useAnimatedProps(() => {
+    const config: Config = {
+      strokeDashoffset: getArcDashoffset(arcLength, progressFraction.value),
+    };
+    const strokeColor = animatedStrokeColor.value;
+    if (strokeColor) {
+      // The processed-color object is what react-native-svg's web renderer
+      // expects at runtime; svg's prop types only describe color strings.
+      config.stroke = toWebStroke
+        ? (toWebStroke(strokeColor) as unknown as string)
+        : strokeColor;
+    }
+    return config;
+  });
+
+  // No deps arrays on these hooks: Reanimated tracks each worklet's closure
+  // (maxValue, arcLength, progressFormatter, ...) itself, on native and on
+  // web (babel plugin), and on native it warns if deps are passed.
   const progressValue = useDerivedValue(() => {
     return `${progressFormatter(animatedValue.value)}`;
   });
 
   const animatedTextProps = useAnimatedProps(() => {
+    const text = progressValue.value;
     return {
-      text: progressValue.value,
+      // `text` is TextInput's native prop: it updates the number every frame.
+      text,
+      // Once an animation settles, Reanimated 4 re-renders the component with
+      // the settled animated props as JS props. TextInput drops a JS `text`
+      // prop and derives native `text` from `value ?? defaultValue`, so
+      // without this the number snaps back to `initialValue` (iOS).
+      defaultValue: text,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any;
   });
@@ -176,6 +249,8 @@ export default function useAnimatedValue({
   return {
     animatedCircleProps,
     animatedTextProps,
+    progressFraction,
+    animatedStrokeColor,
     progressValue,
     pause,
     play,

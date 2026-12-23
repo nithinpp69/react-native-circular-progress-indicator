@@ -486,3 +486,34 @@ describe('CircularProgress imperative ref', () => {
     expectOffset(C * 0.5);
   });
 });
+
+describe('no Reanimated/Worklets console warnings (#127)', () => {
+  // v4 called createAnimatedPropAdapter for animated stroke colors, which
+  // Reanimated 4 flags with a "[Reanimated] createAnimatedPropAdapter is no
+  // longer necessary" warning on every render.
+  it('animating a stroke color logs no library warnings', async () => {
+    const warn = jest.spyOn(console, 'warn');
+    const error = jest.spyOn(console, 'error');
+    const props = {
+      duration: 500,
+      strokeColorConfig: [
+        { value: 0, color: '#ff0000' },
+        { value: 100, color: '#00ff00' },
+      ],
+      dashedStrokeConfig: { count: 20, width: 4 },
+      activeStrokeSecondaryColor: '#0000ff',
+    };
+    await render(<CircularProgress value={40} {...props} />);
+    await advance(600);
+    await screen.rerender(<CircularProgress value={90} {...props} />);
+    await advance(600);
+    await screen.unmount();
+
+    const libraryMessages = [...warn.mock.calls, ...error.mock.calls]
+      .map(args => args.map(String).join(' '))
+      .filter(message => /\[(Reanimated|Worklets)\]/.test(message));
+    expect(libraryMessages).toEqual([]);
+    warn.mockRestore();
+    error.mockRestore();
+  });
+});

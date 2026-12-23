@@ -1,37 +1,32 @@
+<div align="center">
 
-#  React Native Circular Progress Indicator 🔥
+# React Native Circular Progress Indicator
 
-[![license](https://img.shields.io/github/license/mashape/apistatus.svg?style=for-the-badge)]()
-![platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-brightgreen.svg?style=for-the-badge&colorB=191A17)
-[![Version](https://img.shields.io/npm/v/react-native-circular-progress-indicator.svg?style=for-the-badge)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
-[![npm](https://img.shields.io/npm/dt/react-native-circular-progress-indicator.svg?style=for-the-badge)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
+**Animated, fully customizable circular progress rings for React Native.**<br/>
+Built on Reanimated 4 and react-native-svg. Runs on iOS, Android and Web.
 
-A simple and customizable React Native circular progress indicator component. 
+[![npm version](https://img.shields.io/npm/v/react-native-circular-progress-indicator.svg?style=flat-square&color=7c6bff)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
+[![npm downloads](https://img.shields.io/npm/dt/react-native-circular-progress-indicator.svg?style=flat-square&color=2ef2a0)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
+[![CI](https://img.shields.io/github/actions/workflow/status/nithinpp69/react-native-circular-progress-indicator/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/nithinpp69/react-native-circular-progress-indicator/actions/workflows/ci.yml)
+![platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20Web-3ab8ff?style=flat-square)
+[![license](https://img.shields.io/npm/l/react-native-circular-progress-indicator.svg?style=flat-square&color=ff4fd8)](LICENSE)
 
-This project is inspired from this [Youtube tutorial](https://www.youtube.com/watch?v=x2LtzCxbWI0). Do check it out. Special mention at [@mironcatalin](https://www.youtube.com/channel/UCTcH04SRuyedaSuuQVeAcdg)
+<img src="examples/hero.gif" width="320" alt="Showcase of animated circular progress rings" />
 
-## Demo
-## ❤️ [Try on Expo Snack](https://snack.expo.dev/@nithinpp69/react-native-circular-progress-indicator/?platform=ios)
+</div>
 
-![](examples/demo10.gif)
-![](examples/demo.gif)
-![](examples/demo2.gif)
-![](examples/demo3.gif)
-![](examples/demo4.gif)
-![](examples/demo5.gif)
-![](examples/demo6.gif)
-![](examples/demo7.gif)
-![](examples/demo8.gif)
-![](examples/demo9.gif)
-![](examples/demo11.gif)
-![](examples/demo12.gif)
+## Features
 
-## ⚠️ v5 requires the New Architecture
+- 🎞️ Smooth UI-thread animations, with `play` / `pause` / `reAnimate` controls
+- 🌈 Gradients, dashed rings, and stroke colors that change with the value
+- 🔤 Title, subtitle, prefix/suffix and a custom value formatter (timers, decimals, units)
+- 🧩 `CircularProgressBase` for your own content, including nested rings
+- 🔁 Props update live after mount: `value`, `maxValue`, colors, stroke widths, callbacks
+- 📏 TypeScript types included, 100% test coverage
 
-v5 is a rewrite on top of React Native's New Architecture (Fabric), React 19
-and Reanimated 4. If your app is still on the old architecture, install
-`react-native-circular-progress-indicator@^4` instead — it keeps working as
-before. Upgrading from v4? See [**Migrating from v4 to v5**](MIGRATION.md).
+> **v5 requires the New Architecture.** Apps on the old architecture should stay on
+> `react-native-circular-progress-indicator@^4`. Upgrading? See
+> [**Migrating from v4 to v5**](MIGRATION.md).
 
 ## Requirements
 
@@ -43,9 +38,8 @@ before. Upgrading from v4? See [**Migrating from v4 to v5**](MIGRATION.md).
 | react-native-worklets | >=0.5.0 |
 | react-native-svg | >=15.0.0 |
 
-`react-native-worklets` is Reanimated 4's own peer dependency (it moved its
-Babel/worklets runtime into a separate package) — install it alongside
-Reanimated. `react-native-redash` is **no longer required**.
+`react-native-worklets` is Reanimated 4's own peer dependency; install it alongside Reanimated.
+`react-native-redash` is **no longer required**.
 
 ## Installation
 
@@ -55,8 +49,7 @@ Reanimated. `react-native-redash` is **no longer required**.
 npx expo install react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg
 ```
 
-`babel-preset-expo` already configures the Reanimated/worklets Babel plugin
-for you — no extra setup needed.
+`babel-preset-expo` already configures the worklets Babel plugin, so no extra setup is needed.
 
 ### Bare React Native
 
@@ -66,7 +59,7 @@ yarn add react-native-circular-progress-indicator react-native-reanimated react-
 npm install react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg
 ```
 
-Add the worklets Babel plugin (`babel.config.js`):
+Add the worklets Babel plugin to `babel.config.js`:
 
 ```js
 module.exports = {
@@ -81,404 +74,344 @@ Then install pods for iOS:
 cd ios && pod install
 ```
 
-See each library's own installation guide for any additional native setup:
+See each library's guide for any extra native setup:
 [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/),
 [react-native-svg](https://www.npmjs.com/package/react-native-svg#installation).
 
-## Example
-```jsx
+## Quick start
+
+```tsx
 import CircularProgress from 'react-native-circular-progress-indicator';
 
-....
-
-<CircularProgress value={58} />
-<CircularProgress
-  value={60}
-  radius={120}
-  duration={2000}
-  progressValueColor={'#ecf0f1'}
-  maxValue={200}
-  title={'KM/H'}
-  titleColor={'white'}
-  titleStyle={{fontWeight: 'bold'}}
-/>
-<CircularProgress
-  value={60}
-  activeStrokeWidth={12}
-  progressValueColor={'#ecf0f1'}
-/>
-
-```
-![](examples/demo.gif)
-
-#### With value prefix/suffix
-
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
-
-....
-
-<CircularProgress
-  value={90}
-  valuePrefix={'$'}
-  inActiveStrokeColor={'#2ecc71'}
-  inActiveStrokeOpacity={0.2}
-/>
-
-<CircularProgress
-  value={85}
-  inActiveStrokeColor={'#2ecc71'}
-  inActiveStrokeOpacity={0.2}
-  progressValueColor={'#fff'}
-  valueSuffix={'%'}
-/>
-
-```
-![](examples/demo2.gif)
-
-#### With callback function
-
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
-
-....
-
-<CircularProgress
-  value={90}
-  inActiveStrokeColor={'#2ecc71'}
-  inActiveStrokeOpacity={0.2}
-  progressValueColor={'#fff'}
-  valueSuffix={'%'}
-  onAnimationComplete={() => { alert('callback') }}
-/>
-
-```
-![](examples/demo3.gif)
-
-#### Custom
-
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
-
-....
-
- <CircularProgress
-  value={60}
-  radius={120}
-  progressValueColor={'#ecf0f1'}
-  activeStrokeColor={'#f39c12'}
-  inActiveStrokeColor={'#9b59b6'}
-  inActiveStrokeOpacity={0.5}
-  inActiveStrokeWidth={20}
-  activeStrokeWidth={40}
-/>
-       
-<CircularProgress
-  value={60}
-  radius={120}
-  progressValueColor={'#ecf0f1'}
-  activeStrokeColor={'#f39c12'}
-  inActiveStrokeColor={'#9b59b6'}
-  inActiveStrokeOpacity={0.5}
-  inActiveStrokeWidth={40}
-  activeStrokeWidth={20}
-/>
-
-<CircularProgress
-  value={60}
-  radius={120}
-  inActiveStrokeOpacity={0.5}
-  activeStrokeWidth={20}
-  inActiveStrokeWidth={20}
-  progressValueStyle={{ fontWeight: '100', color: 'yellow' }}
-/>
-
+export default function Example() {
+  return <CircularProgress value={70} />;
+}
 ```
 
-![](examples/demo4.gif)
+## Recipes
 
-#### Use as a countdown timer
+Every image below is a preset from the [example app](#example-app). Colors come from its dark theme.
 
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
+<table>
+<tr>
+<td width="200" align="center"><img src="examples/recipe-default.png" width="180" alt="Default ring at 70" /></td>
+<td>
 
-....
+**Basic**
+
+```tsx
+<CircularProgress
+  value={70}
+  radius={52}
+  duration={1400}
+  activeStrokeColor="#2ef2a0"
+  inActiveStrokeColor="#232a3d"
+/>
+```
+
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-gradient.png" width="180" alt="Gradient ring at 82%" /></td>
+<td>
+
+**Gradient with a suffix**: `activeStrokeSecondaryColor` blends into `activeStrokeColor`. Colors with alpha (`rgba()`, 8-digit hex) are supported.
+
+```tsx
+<CircularProgress
+  value={82}
+  valueSuffix="%"
+  activeStrokeColor="#ff4fd8"
+  activeStrokeSecondaryColor="#7c6bff"
+  inActiveStrokeColor="#232a3d"
+  progressValueColor="#c9b8ff"
+/>
+```
+
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-countdown.png" width="180" alt="Dashed countdown timer" /></td>
+<td>
+
+**Countdown timer**: count down from `initialValue` to `value`. Add dashes and format the label as `m:ss`.
+
+```tsx
+const formatClock = (v: number) => {
+  'worklet';
+  const s = Math.max(0, Math.round(v));
+  return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`;
+};
 
 <CircularProgress
   value={0}
-  radius={120}
-  maxValue={10}
-  initialValue={10}
-  progressValueColor={'#fff'}
-  activeStrokeWidth={15}
-  inActiveStrokeWidth={15}
-  duration={10000}
-  onAnimationComplete={() => alert('time out')}
+  initialValue={30}
+  maxValue={30}
+  duration={30000}
+  clockwise={false}
+  dashedStrokeConfig={{ count: 40, width: 3 }}
+  activeStrokeColor="#ffb347"
+  inActiveStrokeColor="#232a3d"
+  progressFormatter={formatClock}
+  onAnimationComplete={() => console.log('time is up')}
 />
-
 ```
 
-![](examples/demo5.gif)
+`progressFormatter` runs on the UI thread, so it must be a [worklet](https://docs.swmansion.com/react-native-worklets/) (`'worklet'` directive).
 
-#### With gradient effect
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-battery.png" width="180" alt="Battery ring colored by value" /></td>
+<td>
 
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
+**Color by value**: `strokeColorConfig` interpolates the stroke color as the value animates.
 
-....
-
+```tsx
 <CircularProgress
-  value={100}
-  activeStrokeColor={'#2465FD'}
-  activeStrokeSecondaryColor={'#C25AFF'}
+  value={battery}
+  valueSuffix="%"
+  title="Battery"
+  strokeColorConfig={[
+    { value: 0, color: '#ff2d6f' },
+    { value: 40, color: '#ffd43b' },
+    { value: 100, color: '#2ef2a0' },
+  ]}
+  inActiveStrokeColor="#232a3d"
 />
-
 ```
 
-![](examples/demo6.gif)
-#### With multiple child
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-speed.png" width="180" alt="Dashed speed gauge with rotation" /></td>
+<td>
 
-⚠️ IMPORTANT ⚠️
-`CircularProgressWithChild` has been renamed to `CircularProgressBase`. `CircularProgressWithChild` is still exported as a deprecated alias but **will be removed in v6** — please migrate to `CircularProgressBase`.
+**Gauge**: a custom `maxValue`, `rotation`, a title, and a dashed gradient stroke.
 
-```jsx
+```tsx
+<CircularProgress
+  value={88}
+  maxValue={160}
+  rotation={-90}
+  title="km/h"
+  dashedStrokeConfig={{ count: 32, width: 5 }}
+  activeStrokeColor="#3ab8ff"
+  activeStrokeSecondaryColor="#2ef2a0"
+  inActiveStrokeColor="#232a3d"
+/>
+```
+
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-download.png" width="180" alt="Download ring with subtitle" /></td>
+<td>
+
+**Subtitle and filled background**
+
+```tsx
+<CircularProgress
+  value={47}
+  valueSuffix="%"
+  subtitle="of 1.2 GB"
+  circleBackgroundColor="#1a1e2b"
+  activeStrokeColor="#ffd43b"
+  inActiveStrokeColor="#232a3d"
+  inActiveStrokeOpacity={0.6}
+  activeStrokeWidth={6}
+  inActiveStrokeWidth={6}
+/>
+```
+
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-base-child.png" width="180" alt="Ring with a heart icon inside" /></td>
+<td>
+
+**Your own content**: `CircularProgressBase` draws the ring and renders whatever children you pass.
+
+```tsx
 import { CircularProgressBase } from 'react-native-circular-progress-indicator';
 
-// accepts any react element as child
-....
-
-const props = {
-  activeStrokeWidth: 25,
-  inActiveStrokeWidth: 25,
-  inActiveStrokeOpacity: 0.2
-};
-
-...
-
 <CircularProgressBase
-  {...props}
-  value={80}
-  radius={125}
-  activeStrokeColor={'#e84118'}
-  inActiveStrokeColor={'#e84118'}
->
-  <CircularProgressBase
-    {...props}
-    value={87}
-    radius={100}
-    activeStrokeColor={'#badc58'}
-    inActiveStrokeColor={'#badc58'}
-  >
-    <CircularProgressBase
-      {...props}
-      value={62}
-      radius={75}
-      activeStrokeColor={'#18dcff'}
-      inActiveStrokeColor={'#18dcff'}
-    />
+  value={64}
+  activeStrokeColor="#ff2d6f"
+  inActiveStrokeColor="#232a3d"
+  activeStrokeWidth={12}
+  inActiveStrokeWidth={12}>
+  <Text>♥</Text>
+  <Text>128 bpm</Text>
+</CircularProgressBase>
+```
+
+</td>
+</tr>
+<tr>
+<td align="center"><img src="examples/recipe-activity-rings.png" width="200" alt="Three nested activity rings" /></td>
+<td>
+
+**Nested rings**: stack `CircularProgressBase` components with decreasing radii. Stagger them with `delay`.
+
+```tsx
+const ring = { activeStrokeWidth: 13, inActiveStrokeWidth: 13, duration: 1600 };
+
+<CircularProgressBase {...ring} value={78} radius={64}
+  activeStrokeColor="#ff2d6f" inActiveStrokeColor="#3a1420">
+  <CircularProgressBase {...ring} value={56} radius={48} delay={200}
+    activeStrokeColor="#2ef2a0" inActiveStrokeColor="#123222">
+    <CircularProgressBase {...ring} value={90} radius={32} delay={400}
+      activeStrokeColor="#3ab8ff" inActiveStrokeColor="#10233f" />
   </CircularProgressBase>
 </CircularProgressBase>
-
 ```
 
-![](examples/demo7.gif)
-#### Custom progress formatter function
+</td>
+</tr>
+</table>
 
-By default, the progress value is rounded to the nearest integer. If you want to display decimal place values, you can do so by,
+### Play, pause and re-animate
 
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
+```tsx
+import { useRef } from 'react';
+import CircularProgress, { type ProgressRef } from 'react-native-circular-progress-indicator';
 
-....
+const ref = useRef<ProgressRef>(null);
 
-<CircularProgress
-  value={30}
-  radius={150}
-  duration={1000}
-  progressValueColor={'cyan'}
-  titleFontSize={16}
-  titleColor={'#333'}
-  titleStyle={{ fontWeight: 'bold' }}
-  circleBackgroundColor={'#333'}
-  activeStrokeColor={'#2465FD'}
-  activeStrokeSecondaryColor={'#C3305D'}
-  inActiveStrokeColor={'white'}
-  progressFormatter={(value: number) => {
-    'worklet';
-      
-    return value.toFixed(2); // 2 decimal places
-  }}
-/>
+<CircularProgress ref={ref} value={100} duration={10000} startInPausedState />;
+
+ref.current?.play();      // start or resume
+ref.current?.pause();     // pause at the current position
+ref.current?.reAnimate(); // restart from initialValue
 ```
-
-Make sure to mark this function as a worklet function. Read more about worklets at https://docs.swmansion.com/react-native-worklets/
-
-![](examples/demo8.gif)
-#### Dashed circular progress
-
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
-
-....
-
-<CircularProgress
-  value={97}
-  radius={120}
-  inActiveStrokeOpacity={0.5}
-  activeStrokeWidth={15}
-  inActiveStrokeWidth={20}
-  progressValueStyle={{ fontWeight: '100', color: 'white' }}
-  activeStrokeSecondaryColor="yellow"
-  inActiveStrokeColor="black"
-  duration={5000}
-  dashedStrokeConfig={{
-    count: 50,
-    width: 4,
-  }}
-/>
-```
-
-![](examples/demo9.gif)
-#### Animated stroke color
-
-```jsx
-import CircularProgress from 'react-native-circular-progress-indicator';
-
-....
-
- <CircularProgress
-  value={100}
-  radius={120}
-  progressValueColor={'#fff'}
-  duration={10000}
-  strokeColorConfig={[
-    { color: 'red', value: 0 },
-    { color: 'skyblue', value: 50 },
-    { color: 'yellowgreen', value: 100 },
-  ]}
-/>
-```
-![](examples/demo11.gif)
-#### Play, Pause, and ReAnimate
-
-```jsx
-import CircularProgress, { ProgressRef } from 'react-native-circular-progress-indicator';
-
-const progressRef = useRef<ProgressRef>(null);
-
-// to pause animation
-progressRef.current.pause();
-
-// to play animation
-progressRef.current.play();
-
-// to re-play animation
-progressRef.current.reAnimate();
-
-....
-
- <CircularProgress
-  ref={progressRef}
-  value={100}
-  radius={120}
-  duration={10000}
-/>
-```
-
-![](examples/demo12.gif)
-
-## Props
-
-## CircularProgressBase Props
-
-| Prop                        | Description                                                                           | Type                          | Default Value       | Required |
-| :--------------------------:|:--------------------------------------------------------------------------------------|:-----------------------------:|:-------------------:|:--------:|
-| value                       | progress value                                                                        | Number                        | 0                   | true     |
-| initialValue                | initial progress value. Helpful when used as a countdown timer                        | Number                        | 0                   | false    |
-| circleBackgroundColor       | progress circle background color                                                      | String                        | 'transparent'       | false    |
-| radius                      | progress circle radius                                                                | Number                        | 60                  | false    |
-| activeStrokeWidth           | active progress circle stroke width                                                   | Number                        | 10                  | false    |
-| inActiveStrokeWidth         | inactive progress circle stroke width                                                 | Number                        | 10                  | false    |
-| duration                    | progress animation duration                                                           | Number                        | 500                 | false    |
-| delay                       | progress animation delay                                                              | Number                        | 0                   | false    |
-| maxValue                    | progress maximum value. Percentage calculation is based on the maximum value provided | Number                        | 100                 | false    |
-| inActiveStrokeOpacity       | inactive progress circle opacity value                                                | Number                        | 1                   | false    |
-| rotation                    | rotate the progress ring by this value. Accepts a number from -360 to 360             | Number                        | 0                   | false    |
-| strokeLinecap               | progress stroke line cap                                                              | 'round' or 'butt' or 'square' | 'round'             | false    |
-| onAnimationComplete         | callback when animation is completed.                                                 | Function                      | ()=>null            | false    |
-| activeStrokeColor           | active progress circle color                                                          | String                        | '#2ecc71'         | false    |
-| activeStrokeSecondaryColor  | active progress secondary color. Use this to provide a gradient effect                | String or null                | null                | false    |
-| inActiveStrokeColor         | inactive progress circle color                                                        | String                        | 'rgba(0,0,0,0.3)' | false    |
-| clockwise                   | show ring progress clockwise or anti-clockwise. pass false to enable anti clock-wise  | Bool                          | true                | false    |
-| dashedStrokeConfig          | display the progress circle as dashed lines with customizable stroke count and width. | DashedStrokeConfigType        | { width: 0, count: 0 }| false  |
-| strokeColorConfig           | animate the progress circle stroke color based on the animation value.                | StrokeColorConfigType[]       | undefined           | false    |
-| startInPausedState          | render the progress circle initially without any animation.                            | Bool                          | false               | false    |
-| children                    | any react element                                                                     | React Element                 | null                | false    |                                
-                                
-## CircularProgress Props
-
-CircularProgress component accepts all CircularProgressBase props except the children prop. Along with that, it also accepts the following props.
-
-| Prop                        | Description                                                                           | Type                          | Default Value       | Required |
-| :--------------------------:|:--------------------------------------------------------------------------------------|:-----------------------------:|:-------------------:|:--------:|
-| title                       | title to display below the progress value                                             | String                        | ''                  | false    |
-| titleStyle                  | title text style                                                                      | TextStyle                     | {}                  | false    |
-| titleColor                  | title text color                                                                      | String                        |                     | false    |
-| titleFontSize               | title text font size                                                                  | Number                        |                     | false    |
-| subtitle                    | subtitle to display below the progress value                                          | String                        | ''                  | false    |
-| subtitleStyle               | subtitle text style                                                                   | TextStyle                     | {}                  | false    |
-| subtitleColor               | subtitle text color                                                                   | String                        |                     | false    |
-| subtitleFontSize            | subtitle text font size                                                               | Number                        |                     | false    |
-| progressValueColor          | progress value text color                                                             | String                        |                     | false    |
-| progressValueStyle          | progress value text style                                                             | TextStyle                     | {}                  | false    |
-| progressValueFontSize       | progress value text font size                                                         | Number                        |                     | false    |
-| inActiveStrokeOpacity       | inactive progress circle opacity value                                                | Number                        | 1                   | false    |
-| valuePrefix                 | prefix value                                                                          | String                        | ''                  | false    |
-| valueSuffix                 | suffix value                                                                          | String                        | ''                  | false    |
-| showProgressValue           | show or hide the progress text value                                                  | Bool                          | true                | false    |
-| progressFormatter           | function to format the progress value. Make sure to define it as a worklet function.  | Function                      | (v)=> Math.round(v) | false    |
-| allowFontScaling            | specifies whether fonts should scale to respect Text Size accessibility settings.     | Bool                          | true                | false    |
-| valuePrefixStyle            | custom styling to value prefix. Use this to customize the styling of the value prefix. If not provided, the progress value style/colors will be used. | TextStyle | {} | false |
-| valueSuffixStyle            | custom styling to value suffix. Use this to customize the styling of the value suffix. If not provided, the progress value style/colors will be used. | TextStyle | {} | false |
-
-> **Note:** the progress value renders digits with `fontVariant: ['tabular-nums']` and reserves space for the wider of the `initialValue` and `value` labels (after `progressFormatter`), so the number never shifts or clips while animating. Overriding `fontVariant` in `progressValueStyle` is supported, but proportional digits may be clipped if a later label is wider than the reserved one.
-
-> **Note:** when `dashedStrokeConfig` is set, `strokeLinecap` is always rendered as `'butt'`, regardless of the value passed — a `round` or `square` cap would otherwise bleed past the dash gaps near the end of the animation (see [MIGRATION.md](MIGRATION.md#5-strokelinecap-is-forced-to-butt-while-dashedstrokeconfig-is-active)).
 
 ## Example app
 
-A runnable Expo example lives in [`example/`](example), covering every prop
-and usage pattern in this README plus imperative `play`/`pause`/`reAnimate`
-controls.
+<img align="right" src="examples/playground.png" width="240" alt="Playground tab of the example app" />
+
+The Expo app in [`example/`](example) has three tabs:
+
+- **Showcase**: the presets above. Tap one to replay it.
+- **Playground**: a live ring with a control for every prop. A Code tab shows the JSX for your settings, ready to copy.
+- **QA**: regression checks for fixed issues.
 
 ```bash
-yarn example:ios
-yarn example:android
-yarn example:web
+yarn install
+yarn example:ios      # or example:android / example:web
 ```
 
-## Methods
+The example needs Node 22+ (Expo SDK 58).
 
-`pause`
-Imperative method to pause the animation.
+<br clear="right"/>
 
-```javascript
-progressRef.current.pause();
+## Props
+
+### CircularProgressBase
+
+`CircularProgressBase` draws the ring and renders `children` in the center.
+
+**Value & animation**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number` | **required** | Progress value. |
+| `initialValue` | `number` | `0` | Starting value for the animation. Useful for countdowns. |
+| `maxValue` | `number` | `100` | Value that fills the ring. The fraction is computed from `max(initialValue, maxValue)`. |
+| `duration` | `number` | `500` | Animation duration in ms. |
+| `delay` | `number` | `0` | Delay before the animation starts, in ms. |
+| `clockwise` | `boolean` | `true` | Direction of progress. `false` fills anti-clockwise. |
+| `rotation` | `number` | `0` | Rotates the ring, in degrees (-360 to 360). |
+| `startInPausedState` | `boolean` | `false` | Render paused at `initialValue`. Call `play()` to start. |
+| `onAnimationComplete` | `() => void` | `() => null` | Called when an animation reaches its target. Not called when interrupted. |
+
+**Stroke & size**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `radius` | `number` | `60` | Ring radius. The component is `radius * 2` square. |
+| `activeStrokeWidth` | `number` | `10` | Width of the progress stroke. |
+| `inActiveStrokeWidth` | `number` | `10` | Width of the track stroke. |
+| `strokeLinecap` | `'round' \| 'butt' \| 'square'` | `'round'` | Line cap of the progress stroke. Treated as `'butt'` while `dashedStrokeConfig` is active. |
+| `inActiveStrokeOpacity` | `number` | `1` | Opacity of the track. |
+| `dashedStrokeConfig` | `{ count: number; width: number }` | `{ count: 0, width: 0 }` | Draws the ring as `count` dashes of `width`. |
+
+**Color**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `activeStrokeColor` | `string` | `'#2ecc71'` | Progress stroke color. |
+| `activeStrokeSecondaryColor` | `string \| null` | `null` | Second color for a gradient. Alpha colors are supported. |
+| `inActiveStrokeColor` | `string` | `'rgba(0,0,0,0.3)'` | Track color. |
+| `circleBackgroundColor` | `string` | `'transparent'` | Fill inside the ring. |
+| `strokeColorConfig` | `{ value: number; color: string }[]` | `undefined` | Stroke color interpolated by value. Overrides `activeStrokeColor`. |
+
+**Other**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | `null` | Content rendered in the center. |
+
+### CircularProgress
+
+Accepts every `CircularProgressBase` prop except `children`, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showProgressValue` | `boolean` | `true` | Show or hide the value text. |
+| `progressFormatter` | `(v: number) => number \| string` | `(v) => Math.round(v)` | Formats the displayed value. Must be a worklet. |
+| `progressValueColor` | `string` | `activeStrokeColor` | Value text color. |
+| `progressValueFontSize` | `number` | `radius / 2` | Value text size. |
+| `progressValueStyle` | `TextStyle` | `{}` | Value text style. `progressValueColor` and `progressValueFontSize` take precedence for those keys. |
+| `valuePrefix` | `string` | `''` | Text before the value. |
+| `valueSuffix` | `string` | `''` | Text after the value. |
+| `valuePrefixStyle` | `TextStyle` | `{}` | Prefix style. Falls back to the value style. |
+| `valueSuffixStyle` | `TextStyle` | `{}` | Suffix style. Falls back to the value style. |
+| `title` | `string` | `''` | Text below the value. |
+| `titleColor` | `string` | `activeStrokeColor` | Title color. |
+| `titleFontSize` | `number` | `radius / 4` | Title size. |
+| `titleStyle` | `TextStyle` | `{}` | Title style. `titleColor` and `titleFontSize` take precedence for those keys. |
+| `subtitle` | `string` | `''` | Text below the title. |
+| `subtitleColor` | `string` | `activeStrokeColor` | Subtitle color. |
+| `subtitleFontSize` | `number` | `radius / 5` | Subtitle size. |
+| `subtitleStyle` | `TextStyle` | `{}` | Subtitle style. `subtitleColor` and `subtitleFontSize` take precedence for those keys. |
+| `allowFontScaling` | `boolean` | `true` | Respect the system text-size setting. |
+
+> **Value text sizing:** digits render with `fontVariant: ['tabular-nums']`, and the text box is
+> sized for the wider of the `initialValue` and `value` labels (after `progressFormatter`). The
+> number therefore never shifts or clips while it animates. With only a suffix the number is
+> right-aligned; with only a prefix it is left-aligned. If you override `fontVariant` in
+> `progressValueStyle`, proportional digits may clip when a later label is wider than the
+> reserved one.
+
+### Ref methods (`ProgressRef`)
+
+| Method | Description |
+| --- | --- |
+| `play()` | Start, or resume after `pause()` or `startInPausedState`. |
+| `pause()` | Pause at the current position. |
+| `reAnimate()` | Restart from `initialValue` and animate to the latest `value`. |
+
+### Exported types
+
+`ProgressRef`, `CircularProgressProps`, `CircularProgressBaseProps`, `DashedStrokeConfigType`, `StrokeColorConfigType`.
+
+`CircularProgressWithChild` is a deprecated alias of `CircularProgressBase`. It will be removed in v6.
+
+## Contributing
+
+```bash
+yarn install
+yarn lint && yarn typecheck && yarn test:coverage
 ```
 
-`play`
-Imperative method to play the animation once paused.
+CI runs the same checks and enforces 100% coverage. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
-```javascript
-progressRef.current.play();
-```
+## Credits
 
-`reAnimate`
-Imperative method to restart the animation.
-
-```javascript
-progressRef.current.reAnimate();
-```
+Inspired by this [YouTube tutorial](https://www.youtube.com/watch?v=x2LtzCxbWI0) by
+[@mironcatalin](https://www.youtube.com/channel/UCTcH04SRuyedaSuuQVeAcdg).
 
 ## License
-This project is licensed under the MIT License.
+
+MIT

@@ -1,0 +1,93 @@
+name: Release
+
+# Manual release from the Actions tab ("Run workflow" on main). Runs the CI
+# checks, then release-it: bumps the version, commits, tags v<version>, pushes,
+# creates a GitHub Release and publishes to npm.
+#
+# npm auth uses Trusted Publishing (OIDC) — no npm token is stored. One-time
+# setup on npmjs.com: package → Settings → Trusted Publisher → GitHub Actions,
+# repository nithinpp69/react-native-circular-progress-indicator, workflow
+# release.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: Version bump ("none" publishes the current package.json version)
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - none
+        default: patch
+      dry-run:
+        description: Dry run (print what would happen, publish nothing)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # push the release commit and tag, create the GitHub Release
+  id-token: write # npm Trusted Publishing + provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm (Trusted Publishing needs npm >= 11.5.1)
+        run: npm install -g npm@latest
+
+      - name: Enable corepack
+        run: |
+          npm install -g corepack
+          corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Test
+        run: yarn test:coverage
+
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INCREMENT: ${{ inputs.increment }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          args=(--ci)
+          if [ "$INCREMENT" = "none" ]; then
+            args+=(--no-increment)
+          else
+            args+=(--increment="$INCREMENT")
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          yarn release "${args[@]}"

@@ -85,7 +85,7 @@ yarn lint && yarn typecheck && yarn test:coverage
 yarn docs:preview     # build the docs site locally at http://localhost:4173
 ```
 
-See [CHANGELOG.md](CHANGELOG.md) for release history.
+Releases are cut from GitHub Actions: **Actions → Release → Run workflow** on `main`. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 

@@ -12,6 +12,10 @@
     "release": true
   },
   "npm": {
-    "publish": true
+    "publish": true,
+    "publishArgs": [
+      "--provenance"
+    ],
+    "skipChecks": true
   }
 }

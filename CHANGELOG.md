@@ -9,7 +9,7 @@
 - BREAKING: `strokeLinecap` is now forced to `'butt'` whenever `dashedStrokeConfig` is active, regardless of the prop value (fix for #123).
 - BREAKING: explicit `titleColor`/`titleFontSize`/`subtitleColor`/`subtitleFontSize` props now always override the same keys in `titleStyle`/`subtitleStyle` (previously the style object could win). Non-conflicting style keys (e.g. `fontFamily`) now always apply. See [MIGRATION.md](MIGRATION.md).
 - deprecate: `CircularProgressWithChild` is deprecated in favor of `CircularProgressBase` and will be removed in v6.
-- feat: `value` greater than `maxValue` now clamps the ring to a full circle while still displaying the real value as text.
+- feat: #121 `value` greater than `maxValue` now keeps the ring completely filled while still displaying the real value as text (verified on iOS and Android).
 - feat: prop changes made after mount — `value`, `maxValue`, `clockwise`, `activeStrokeWidth`/`inActiveStrokeWidth`, `strokeColorConfig`, `progressFormatter`, `onAnimationComplete` — are now respected without needing a `key`-based remount.
 - feat: export `CircularProgressProps` and `CircularProgressBaseProps` types from the package entry point.
 - feat: each `CircularProgress`/`CircularProgressBase` instance now generates its own unique SVG gradient/mask ids, so multiple instances rendered together no longer clobber each other's gradient or dashed mask.

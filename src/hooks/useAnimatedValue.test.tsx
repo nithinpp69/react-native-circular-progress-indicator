@@ -560,3 +560,36 @@ describe('screen refresh (#122)', () => {
     expect(getAnimatedTextProps(screen).text).toBe('70');
   });
 });
+
+describe('values above maxValue (#121)', () => {
+  // The ring stays completely filled past maxValue while the text keeps
+  // showing the real value.
+  it('fills the ring and shows the real value when value exceeds maxValue', async () => {
+    await render(
+      <CircularProgress value={150} maxValue={100} duration={500} />
+    );
+    await advance(600);
+    expectOffset(0);
+    expect(getAnimatedTextProps(screen).text).toBe('150');
+  });
+
+  it('stays filled while the value keeps growing past maxValue', async () => {
+    await render(<CircularProgress value={100} duration={500} />);
+    await advance(600);
+    expectOffset(0);
+    await screen.rerender(<CircularProgress value={240} duration={500} />);
+    await advance(250);
+    expectOffset(0); // never goes past a full circle mid-animation
+    await advance(400);
+    expectOffset(0);
+    expect(getAnimatedTextProps(screen).text).toBe('240');
+  });
+
+  it('fills counter-clockwise rings the same way', async () => {
+    await render(
+      <CircularProgress value={150} clockwise={false} duration={500} />
+    );
+    await advance(600);
+    expectOffset(C * 2);
+  });
+});

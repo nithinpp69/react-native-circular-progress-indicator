@@ -517,3 +517,46 @@ describe('no Reanimated/Worklets console warnings (#127)', () => {
     error.mockRestore();
   });
 });
+
+describe('screen refresh (#122)', () => {
+  // A pull-to-refresh re-renders the parent; with v4 on new React Native the
+  // value text snapped back to initialValue (0) and the ring did not animate
+  // when the refreshed data reset and restored the value.
+  it('keeps the value when the parent re-renders with the same value', async () => {
+    await render(<CircularProgress value={70} duration={500} title="Steps" />);
+    await advance(600);
+    expectOffset(C * 0.3);
+    expect(getAnimatedTextProps(screen).text).toBe('70');
+
+    // "Refresh": unrelated props change, value stays the same.
+    await screen.rerender(
+      <CircularProgress value={70} duration={500} title="Refreshed" />
+    );
+    await advance(600);
+    expectOffset(C * 0.3);
+    const text = getAnimatedTextProps(screen);
+    expect(text.text).toBe('70');
+    expect(text.defaultValue).toBe('70');
+  });
+
+  it('re-animates when a refresh resets and then restores the value', async () => {
+    await render(<CircularProgress value={70} duration={500} />);
+    await advance(600);
+
+    // Loading state: value reset to 0.
+    await screen.rerender(<CircularProgress value={0} duration={500} />);
+    await advance(600);
+    expectOffset(C);
+    expect(getAnimatedTextProps(screen).text).toBe('0');
+
+    // Data arrives: value restored and animated back up.
+    await screen.rerender(<CircularProgress value={70} duration={500} />);
+    await advance(250);
+    const midway = getActiveDashoffset(screen);
+    expect(midway).toBeLessThan(C);
+    expect(midway).toBeGreaterThan(C * 0.3);
+    await advance(400);
+    expectOffset(C * 0.3);
+    expect(getAnimatedTextProps(screen).text).toBe('70');
+  });
+});

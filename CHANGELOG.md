@@ -25,7 +25,7 @@
 - fix: removed library console warnings on iOS/web from worklet ref captures and animated-props dependency arrays.
 - fix (presumed — could not be confirmed against the original report): #102 a single-entry `strokeColorConfig` no longer crashes on mount; the exact crash signature described in the report was reproduced and fixed here, but the original report itself was never confirmed upstream.
 - fix (presumed — could not be confirmed against the original report): #106 realtime prop changes now apply consistently on both platforms; the likely root cause (stale closures over changed props) is gone, but no Android-specific repro was available to confirm.
-- fix (presumed — could not be confirmed against the original report): #122 the progress no longer resets to 0 / fails to re-animate on screen refresh.
+- fix: #122 a screen refresh (e.g. pull-to-refresh) no longer resets the value text to 0 or stops the ring from re-animating. Re-rendering the parent kept the TextInput's `defaultValue` at `initialValue`, which recent React Native shows after the animation settles; v5 keeps it in sync with the animated value and respects value changes after mount. Verified on iOS and Android.
 
 ###  Build: 🏠 `4.4.0` - react-native-circular-progress-indicator
 

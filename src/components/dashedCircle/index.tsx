@@ -28,7 +28,16 @@ const DashedCircle: React.FC<DashedCircleProps> = ({
 
   return (
     <Defs>
-      <Mask id={id}>
+      {/* react-native-svg defaults the mask region to the masked shapes'
+          geometric bounding box, which excludes the stroke and clips the
+          outer half of the dashes; cover the whole viewport instead. */}
+      <Mask
+        id={id}
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="100%"
+        height="100%">
         <Circle
           cx="50%"
           cy="50%"

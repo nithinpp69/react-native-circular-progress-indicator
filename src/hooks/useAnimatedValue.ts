@@ -49,7 +49,7 @@ type Config = {
   stroke?: string | number;
 };
 
-const defaultProgressFormatter = (v: number) => {
+export const defaultProgressFormatter = (v: number) => {
   'worklet';
 
   return Math.round(v);

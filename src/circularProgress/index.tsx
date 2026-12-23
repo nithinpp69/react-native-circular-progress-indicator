@@ -2,8 +2,11 @@ import React, { forwardRef, useImperativeHandle, useMemo } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 
 import ProgressCircle from '../components/progressCircle';
-import useAnimatedValue from '../hooks/useAnimatedValue';
+import useAnimatedValue, {
+  defaultProgressFormatter,
+} from '../hooks/useAnimatedValue';
 import COLORS from '../utils/colors';
+import { getWidestLabel } from '../utils/progressLabel';
 import type { CircularProgressProps, ProgressRef } from '../types';
 import ProgressValue from '../components/progressValue';
 
@@ -74,6 +77,16 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       progressFormatter,
       strokeColorConfig,
     });
+
+    const sizerText = useMemo(
+      () =>
+        getWidestLabel(progressFormatter ?? defaultProgressFormatter, [
+          initialValue,
+          maxValue,
+          value,
+        ]),
+      [progressFormatter, initialValue, maxValue, value]
+    );
 
     useImperativeHandle(ref, () => ({
       play,
@@ -153,6 +166,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
                 progressValue={progressValue}
                 animatedTextProps={animatedTextProps}
                 allowFontScaling={allowFontScaling}
+                sizerText={sizerText}
               />
               {!!valueSuffix && (
                 <Text

@@ -26,6 +26,9 @@ const styles = (props: StyleProps) => {
     input: {
       fontWeight: 'bold',
       textAlign: 'center',
+      // Equal-width digits keep the sizer's box valid for every label with
+      // the same number of characters (#126).
+      fontVariant: ['tabular-nums'],
       // #128: the animated TextInput needs these to vertically center its
       // text instead of leaving default platform line-height padding.
       padding: 0,
@@ -35,6 +38,9 @@ const styles = (props: StyleProps) => {
       fontSize: props.radius / 2,
     },
     fromProps,
+    sizer: {
+      opacity: 0,
+    },
   });
 };
 

@@ -356,6 +356,11 @@ type ProgressValueProps = {
   progressValue: SharedValue<string>;
   animatedTextProps: AnimatedProps<TextInputProps>;
   allowFontScaling?: boolean;
+  /**
+   * Widest label the value can show; sizes the value box so the animated
+   * text never has to grow mid-animation. Defaults to `initialValue`.
+   */
+  sizerText?: string;
 };
 
 type ProgressRef = {

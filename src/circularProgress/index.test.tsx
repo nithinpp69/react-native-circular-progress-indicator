@@ -224,3 +224,32 @@ describe('render circular progress', () => {
     jest.useRealTimers();
   });
 });
+
+describe('CircularProgress value sizing (#126)', () => {
+  it('sizes the value for the widest of initialValue, maxValue and value', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress value={50} maxValue={100} />
+    );
+    expect(
+      getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
+        .children
+    ).toBe('100');
+  });
+
+  it('sizes the value using progressFormatter output', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        maxValue={1000}
+        progressFormatter={(v: number) => {
+          'worklet';
+          return `${Math.round(v)} pts`;
+        }}
+      />
+    );
+    expect(
+      getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
+        .children
+    ).toBe('1000 pts');
+  });
+});

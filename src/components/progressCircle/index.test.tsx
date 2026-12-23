@@ -1,7 +1,10 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 
+import { useAnimatedProps } from 'react-native-reanimated';
+
 import CircularProgress from '../../circularProgress';
+import ProgressCircle from './index';
 import type { StrokeColorConfigType } from '../../types';
 
 // Minimal fiber shape used to walk down from a host instance to the <Stop>
@@ -197,6 +200,46 @@ describe('ProgressCircle dashed stroke near max (#123)', () => {
     );
 
     const active = getByTestId('progress-circle-active');
+    expect(active.props.strokeLinecap).toBe(SVG_LINECAP.round);
+  });
+});
+
+describe('dashed mask region', () => {
+  // react-native-svg's <Mask> defaults to objectBoundingBox units with a
+  // 0%..100% region, i.e. the masked circles' *geometric* box. That box
+  // excludes the stroke, so the outer half of every dash near the axes was
+  // clipped flat. The mask must cover the whole SVG viewport instead.
+  it('covers the whole svg viewport in user space', async () => {
+    const { container } = await render(
+      <CircularProgress
+        value={98}
+        dashedStrokeConfig={{ count: 50, width: 4 }}
+      />
+    );
+
+    const [mask] = container.queryAll(node => node.type === 'RNSVGMask');
+    expect(mask.props.maskUnits).toBe(1); // userSpaceOnUse
+    expect(mask.props.x).toBe('0');
+    expect(mask.props.y).toBe('0');
+    expect(mask.props.width).toBe('100%');
+    expect(mask.props.height).toBe('100%');
+  });
+});
+
+describe('ProgressCircle defaults', () => {
+  function Bare() {
+    const animatedCircleProps = useAnimatedProps(() => ({}));
+    return <ProgressCircle animatedCircleProps={animatedCircleProps} />;
+  }
+
+  it('renders the default 120x120 ring when used directly', async () => {
+    const { getByTestId } = await render(<Bare />);
+    const svg = getByTestId('progress-circle');
+    expect(svg.props.width).toBe(120);
+    expect(svg.props.height).toBe(120);
+    const active = getByTestId('progress-circle-active');
+    expect(active.props.strokeWidth).toBe(10);
+    expect(active.props.r).toBe(55);
     expect(active.props.strokeLinecap).toBe(SVG_LINECAP.round);
   });
 });

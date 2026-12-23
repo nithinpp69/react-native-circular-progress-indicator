@@ -158,3 +158,114 @@ describe('ProgressValue web text reaction', () => {
     }
   });
 });
+
+describe('ProgressValue sizing (#126)', () => {
+  // The native TextInput is measured from an asynchronously updated copy of
+  // its text, so a content-sized input lags behind per-frame `text` updates
+  // and clips digits. A hidden sizer sets the box; the input fills it.
+  it('renders a hidden sizer with the widest label', async () => {
+    const { getByTestId } = await render(
+      <Harness initialValue={0} sizerText="100" />
+    );
+    const sizer = getByTestId('progress-value-sizer', {
+      includeHiddenElements: true,
+    });
+    expect(sizer.props.children).toBe('100');
+    expect(StyleSheet.flatten(sizer.props.style).opacity).toBe(0);
+    expect(sizer.props.accessibilityElementsHidden).toBe(true);
+    expect(sizer.props.importantForAccessibility).toBe('no-hide-descendants');
+  });
+
+  it('falls back to initialValue for the sizer text', async () => {
+    const { getByTestId } = await render(<Harness initialValue={42} />);
+    expect(
+      getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
+        .children
+    ).toBe('42');
+  });
+
+  it('lays the input over the sizer instead of sizing it to its text', async () => {
+    const { getByTestId } = await render(
+      <Harness initialValue={0} sizerText="100" />
+    );
+    const input = StyleSheet.flatten(
+      getByTestId('progress-value-text').props.style
+    );
+    expect(input.position).toBe('absolute');
+    expect(input.left).toBe(0);
+    expect(input.right).toBe(0);
+    expect(input.top).toBe(0);
+    expect(input.bottom).toBe(0);
+  });
+
+  it('sizer and input share text styles with tabular digits', async () => {
+    const { getByTestId } = await render(
+      <Harness
+        initialValue={0}
+        sizerText="100"
+        progressValueStyle={{ fontFamily: 'Menlo' }}
+      />
+    );
+    const sizer = StyleSheet.flatten(
+      getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
+        .style
+    );
+    const input = StyleSheet.flatten(
+      getByTestId('progress-value-text').props.style
+    );
+    for (const style of [sizer, input]) {
+      expect(style.fontVariant).toEqual(['tabular-nums']);
+      expect(style.fontFamily).toBe('Menlo');
+      expect(style.fontSize).toBe(input.fontSize);
+    }
+  });
+});
+
+describe('ProgressValue web', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // On web Reanimated can't drive TextInput's native `text` prop, so the
+  // reaction writes each new label straight to the DOM input.
+  const findRef = (fns: unknown[]) => {
+    for (const fn of fns) {
+      for (const value of closureValues(fn)) {
+        if (value !== null && typeof value === 'object' && 'current' in value) {
+          return value as { current: { value?: string } | null };
+        }
+      }
+    }
+    throw new Error('ref not captured');
+  };
+
+  it('writes changed labels to the input element', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const spy = jest.mocked(useAnimatedReaction);
+    spy.mockClear();
+    await render(<Harness initialValue={0} />);
+    const [, react] = spy.mock.calls[spy.mock.calls.length - 1];
+    const ref = findRef([react]);
+    const input: { value?: string } = {};
+    ref.current = input;
+
+    react('42', '0');
+    expect(input.value).toBe('42');
+
+    // Unchanged label: no write.
+    input.value = 'untouched';
+    react('42', '42');
+    expect(input.value).toBe('untouched');
+
+    // Unmounted input: no throw.
+    ref.current = null;
+    expect(() => react('43', '42')).not.toThrow();
+  });
+});
+
+describe('ProgressValue defaults', () => {
+  it('starts at 0 when initialValue is omitted', async () => {
+    const { getByTestId } = await render(<Harness {...({} as HarnessProps)} />);
+    expect(getByTestId('progress-value-text').props.defaultValue).toBe('0');
+  });
+});

@@ -53,6 +53,8 @@ interface DashedCircleProps {
    */
   id: string;
   circleCircumference: number;
+  /** Visible arc in degrees (see `arcSweepAngle`). */
+  sweep?: number;
   strokeWidth: number;
   circleRadius: number;
   dashedStrokeConfig?: DashedStrokeConfigType;
@@ -182,9 +184,19 @@ interface BaseProgressCircleProps extends CircleGradientProps {
 
 interface ProgressCircleProps extends BaseProgressCircleProps {
   animatedCircleProps: AnimatedProps<CircleProps>;
+  arcSweepAngle?: number;
+  clockwise?: boolean;
 }
 
 interface BaseCircularProgressProps extends BaseProgressCircleProps {
+  /**
+   * How much of the circle the ring covers, in degrees (0-360). Less than
+   * 360 draws a gauge-style arc with its gap centered at the bottom; combine
+   * with `rotation` to move the gap (e.g. 180 + rotation 180 = a half ring
+   * opening upward). The track, progress, dashes and thumb all follow the arc.
+   * @default 360
+   */
+  arcSweepAngle?: number;
   /**
    * Show a thumb (knob) at the tip of the progress arc. Pass `{}` for the
    * default knob, or customize its size and colors. Display-only.

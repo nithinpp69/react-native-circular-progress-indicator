@@ -1,10 +1,13 @@
 import {
+  getArcDashoffset,
+  getArcLength,
+  getArcStartAngle,
+  getArcSweep,
   getThumbOffset,
   getCircleRadius,
   getCircumference,
   getDashArray,
   getProgressFraction,
-  getStrokeDashoffset,
   getStrokeWidth,
 } from './circleMath';
 
@@ -31,17 +34,6 @@ describe('circleMath', () => {
   it('getProgressFraction guards against non-finite results', () => {
     expect(getProgressFraction(NaN, 0, 100)).toBe(0);
     expect(getProgressFraction(Infinity, 0, 100)).toBe(1);
-  });
-
-  it('getStrokeDashoffset respects direction', () => {
-    const C = getCircumference(55);
-    expect(getStrokeDashoffset(C, 0.25, true)).toBeCloseTo(C * 0.75);
-    expect(getStrokeDashoffset(C, 0.25, false)).toBeCloseTo(C * 1.25);
-    expect(
-      Number.isFinite(
-        getStrokeDashoffset(C, getProgressFraction(1, 0, 0), true)
-      )
-    ).toBe(true);
   });
 
   it('getDashArray returns undefined unless count and width are positive', () => {
@@ -104,5 +96,59 @@ describe('getThumbOffset', () => {
   it('applies the ring rotation (degrees, clockwise)', () => {
     close(getThumbOffset(0, true, r, 90), r, 0);
     close(getThumbOffset(0.25, true, r, -90), 0, -r);
+  });
+});
+
+describe('partial arcs (arcSweepAngle)', () => {
+  it('clamps the sweep to 0..360', () => {
+    expect(getArcSweep(-10)).toBe(0);
+    expect(getArcSweep(400)).toBe(360);
+    expect(getArcSweep(270)).toBe(270);
+    expect(getArcSweep(Number.NaN)).toBe(360);
+  });
+
+  it('starts a full ring at 12 o’clock and an arc at the left end of a bottom gap', () => {
+    expect(getArcStartAngle(360)).toBe(0);
+    expect(getArcStartAngle(270)).toBe(225); // gap 135..225 around 180
+    expect(getArcStartAngle(180)).toBe(270); // left half-way, 9 o'clock
+    expect(getArcStartAngle(0)).toBe(360);
+  });
+
+  it('measures the arc length', () => {
+    expect(getArcLength(100, 360)).toBe(100);
+    expect(getArcLength(100, 180)).toBe(50);
+    expect(getArcLength(100, 0)).toBe(0);
+  });
+
+  it('offsets the dash so the first fraction of the arc is drawn', () => {
+    expect(getArcDashoffset(50, 0)).toBe(50);
+    expect(getArcDashoffset(50, 0.5)).toBe(25);
+    expect(getArcDashoffset(50, 1)).toBe(0);
+  });
+
+  it('spreads dashes evenly from end to end of a partial arc', () => {
+    // 360: count gaps (pattern wraps around)
+    expect(getDashArray(100, 10, 5)).toBe('5 5');
+    // 180 of a 200 circumference = 100 long; 5 dashes of 4 -> 4 gaps of 20
+    expect(getDashArray(200, 5, 4, 180)).toBe('4 20');
+    // a single dash on an arc has no gap to share
+    expect(getDashArray(200, 1, 4, 180)).toBe('4 96');
+  });
+
+  it('places the thumb along the arc', () => {
+    const r = 55;
+    const close = (p: { x: number; y: number }, x: number, y: number) => {
+      expect(p.x).toBeCloseTo(x, 6);
+      expect(p.y).toBeCloseTo(y, 6);
+    };
+    // 180 sweep: starts at 9 o'clock, half-way is 12 o'clock, end 3 o'clock
+    close(getThumbOffset(0, true, r, 0, 180), -r, 0);
+    close(getThumbOffset(0.5, true, r, 0, 180), 0, -r);
+    close(getThumbOffset(1, true, r, 0, 180), r, 0);
+    // counter-clockwise mirrors: starts at 3 o'clock
+    close(getThumbOffset(0, false, r, 0, 180), r, 0);
+    close(getThumbOffset(1, false, r, 0, 180), -r, 0);
+    // rotation 180 flips the half ring to open upward: start at 3 o'clock
+    close(getThumbOffset(0, true, r, 180, 180), r, 0);
   });
 });

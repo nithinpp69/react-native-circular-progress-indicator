@@ -23,7 +23,9 @@ import {
   getCircleRadius,
   getCircumference,
   getProgressFraction,
-  getStrokeDashoffset,
+  getArcDashoffset,
+  getArcLength,
+  getArcSweep,
   getStrokeWidth,
 } from '../utils/circleMath';
 
@@ -38,6 +40,7 @@ export interface UseAnimatedValueProps {
   activeStrokeWidth?: number;
   inActiveStrokeWidth?: number;
   clockwise?: boolean;
+  arcSweepAngle?: number;
   startInPausedState?: boolean;
   valueSuffix?: string;
   valuePrefix?: string;
@@ -82,7 +85,7 @@ export default function useAnimatedValue({
   initialValue = 0,
   radius = 60,
   maxValue = 100,
-  clockwise = true,
+  arcSweepAngle = 360,
   startInPausedState,
   delay = 0,
   value,
@@ -108,6 +111,11 @@ export default function useAnimatedValue({
         )
       ),
     [radius, activeStrokeWidth, inActiveStrokeWidth]
+  );
+
+  const arcLength = getArcLength(
+    circleCircumference,
+    getArcSweep(arcSweepAngle)
   );
 
   // Latest props for the stable imperative methods and the completion
@@ -216,11 +224,7 @@ export default function useAnimatedValue({
 
   const animatedCircleProps = useAnimatedProps(() => {
     const config: Config = {
-      strokeDashoffset: getStrokeDashoffset(
-        circleCircumference,
-        progressFraction.value,
-        clockwise
-      ),
+      strokeDashoffset: getArcDashoffset(arcLength, progressFraction.value),
     };
     const strokeColor = animatedStrokeColor.value;
     if (strokeColor) {
@@ -234,7 +238,7 @@ export default function useAnimatedValue({
   });
 
   // No deps arrays on these hooks: Reanimated tracks each worklet's closure
-  // (maxValue, clockwise, progressFormatter, ...) itself, on native and on
+  // (maxValue, arcLength, progressFormatter, ...) itself, on native and on
   // web (babel plugin), and on native it warns if deps are passed.
   const progressValue = useDerivedValue(() => {
     return `${progressFormatter(animatedValue.value)}`;

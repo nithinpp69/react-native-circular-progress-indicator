@@ -1,9 +1,13 @@
 import React, { useMemo } from 'react';
+import { View } from 'react-native';
 import Svg, { G, Circle } from 'react-native-svg';
 import Animated from 'react-native-reanimated';
 
 import COLORS from '../../utils/colors';
 import {
+  getArcLength,
+  getArcStartAngle,
+  getArcSweep,
   getCircleRadius,
   getCircumference,
   getStrokeWidth,
@@ -29,6 +33,8 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
   inActiveStrokeOpacity = 1,
   dashedStrokeConfig,
   animatedCircleProps,
+  arcSweepAngle = 360,
+  clockwise = true,
 }: ProgressCircleProps) => {
   const gradientId = useSvgId('cpi-grad-');
   const maskId = useSvgId('cpi-mask-');
@@ -45,6 +51,17 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
     () => getCircumference(circleRadius),
     [circleRadius]
   );
+
+  // Partial arcs: the SVG is rotated so the circle path starts at the arc's
+  // start, and both circles are dashed to the arc's length. Counter-clockwise
+  // rings are the horizontal mirror (the arc is symmetric, so it stays put).
+  const sweep = getArcSweep(arcSweepAngle);
+  const partial = sweep < 360;
+  const arcLength = getArcLength(circleCircumference, sweep);
+  const svgRotation = (((getArcStartAngle(sweep) - 90) % 360) + 360) % 360;
+  const arcDashArray = partial
+    ? `${arcLength} ${circleCircumference}`
+    : undefined;
 
   const dashedMaskActive = useMemo(
     () =>
@@ -81,13 +98,13 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
     [activeStrokeSecondaryColor, activeStrokeColor, gradientId]
   );
 
-  return (
+  const svg = (
     <Svg
       testID="progress-circle"
       width={radius * 2}
       height={radius * 2}
       viewBox={`0 0 ${radius * 2} ${radius * 2}`}
-      style={styles.svg}>
+      style={{ transform: [{ rotateZ: `${svgRotation}deg` }] }}>
       <CircleGradient
         id={gradientId}
         activeStrokeColor={activeStrokeColor}
@@ -99,37 +116,52 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
         strokeWidth={strokeWidth}
         circleRadius={circleRadius}
         dashedStrokeConfig={dashedStrokeConfig}
+        sweep={sweep}
       />
-      <G mask={maskUrl}>
-        <Circle
-          cx="50%"
-          cy="50%"
-          stroke={inActiveStrokeColor}
-          strokeWidth={inActiveStrokeWidth}
-          r={circleRadius}
-          fill={circleBackgroundColor}
-          strokeOpacity={inActiveStrokeOpacity}
-        />
-        <AnimatedCircle
-          testID="progress-circle-active"
-          cx="50%"
-          cy="50%"
-          stroke={strokeColor}
-          strokeWidth={activeStrokeWidth}
-          r={circleRadius}
-          fill={COLORS.TRANSPARENT}
-          strokeDasharray={circleCircumference}
-          strokeLinecap={activeStrokeLinecap}
-          // Reanimated 4's AnimatedComponent prop types expect its newer
-          // CSS-animation-flavoured `animatedProps` shape; the plain object
-          // returned by `useAnimatedProps` (and threaded through our own
-          // `AnimatedProps<CircleProps>` prop contract) is handled correctly
-          // at runtime but doesn't structurally match that type.
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          animatedProps={animatedCircleProps as any}
-        />
-      </G>
+      {sweep > 0 && (
+        <G mask={maskUrl}>
+          <Circle
+            cx="50%"
+            cy="50%"
+            stroke={inActiveStrokeColor}
+            strokeWidth={inActiveStrokeWidth}
+            r={circleRadius}
+            fill={circleBackgroundColor}
+            strokeOpacity={inActiveStrokeOpacity}
+            strokeDasharray={arcDashArray}
+            strokeLinecap={partial ? activeStrokeLinecap : undefined}
+          />
+          <AnimatedCircle
+            testID="progress-circle-active"
+            cx="50%"
+            cy="50%"
+            stroke={strokeColor}
+            strokeWidth={activeStrokeWidth}
+            r={circleRadius}
+            fill={COLORS.TRANSPARENT}
+            strokeDasharray={arcDashArray ?? circleCircumference}
+            strokeLinecap={activeStrokeLinecap}
+            // Reanimated 4's AnimatedComponent prop types expect its newer
+            // CSS-animation-flavoured `animatedProps` shape; the plain object
+            // returned by `useAnimatedProps` (and threaded through our own
+            // `AnimatedProps<CircleProps>` prop contract) is handled correctly
+            // at runtime but doesn't structurally match that type.
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            animatedProps={animatedCircleProps as any}
+          />
+        </G>
+      )}
     </Svg>
+  );
+
+  // Always wrapped (only scaleX changes) so toggling `clockwise` never
+  // remounts the SVG and its animated props.
+  return (
+    <View
+      testID="progress-circle-mirror"
+      style={clockwise ? styles.noMirror : styles.mirror}>
+      {svg}
+    </View>
   );
 };
 

@@ -11,15 +11,17 @@ const DashedCircle: React.FC<DashedCircleProps> = ({
   circleCircumference,
   strokeWidth,
   circleRadius,
+  sweep = 360,
 }: DashedCircleProps) => {
   const strokeDashArray = useMemo(
     () =>
       getDashArray(
         circleCircumference,
         dashedStrokeConfig.count,
-        dashedStrokeConfig.width
+        dashedStrokeConfig.width,
+        sweep
       ),
-    [circleCircumference, dashedStrokeConfig]
+    [circleCircumference, dashedStrokeConfig, sweep]
   );
 
   if (!strokeDashArray) {

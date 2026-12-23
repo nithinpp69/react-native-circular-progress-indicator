@@ -56,6 +56,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       clockwise = true,
       startInPausedState = false,
       rotation = 0,
+      arcSweepAngle = 360,
       title = '',
       titleStyle = {},
       titleColor,
@@ -95,6 +96,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       radius,
       maxValue,
       clockwise,
+      arcSweepAngle,
       startInPausedState,
       delay,
       value,
@@ -315,6 +317,8 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
             inActiveStrokeOpacity={inActiveStrokeOpacity}
             animatedCircleProps={animatedCircleProps}
             dashedStrokeConfig={dashedStrokeConfig}
+            arcSweepAngle={arcSweepAngle}
+            clockwise={clockwise}
           />
         </View>
         {(thumbConfig || renderThumb) && (
@@ -329,6 +333,7 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
             strokeWidth={getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)}
             clockwise={clockwise}
             rotation={rotation}
+            arcSweepAngle={arcSweepAngle}
             activeStrokeColor={activeStrokeColor}
             thumbConfig={thumbConfig}
             renderThumb={renderThumb}

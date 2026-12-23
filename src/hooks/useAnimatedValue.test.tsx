@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { Platform, processColor } from 'react-native';
+import { Platform, processColor, StyleSheet } from 'react-native';
 import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { useAnimatedProps } from 'react-native-reanimated';
 
@@ -88,13 +88,20 @@ describe('useAnimatedValue', () => {
   });
 
   it('respects clockwise change', async () => {
+    // Direction is a horizontal mirror of the ring; the offset is the same.
     await render(<CircularProgressBase value={50} duration={500} />);
     await advance(600);
+    const mirror = () =>
+      StyleSheet.flatten(
+        screen.getByTestId('progress-circle-mirror').props.style
+      ).transform;
+    expect(mirror()).toEqual([{ scaleX: 1 }]);
     await screen.rerender(
       <CircularProgressBase value={50} clockwise={false} duration={500} />
     );
     await advance(600);
-    expectOffset(C * 1.5);
+    expectOffset(C * 0.5);
+    expect(mirror()).toEqual([{ scaleX: -1 }]);
   });
 
   it('recomputes arc when stroke width changes the circumference', async () => {
@@ -591,7 +598,8 @@ describe('values above maxValue (#121)', () => {
       <CircularProgress value={150} clockwise={false} duration={500} />
     );
     await advance(600);
-    expectOffset(C * 2);
+    expectOffset(0);
+    expect(screen.getByTestId('progress-circle-mirror')).toBeTruthy();
   });
 });
 

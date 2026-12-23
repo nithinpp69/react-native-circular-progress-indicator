@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import COLORS from '../../utils/colors';
-import { getThumbOffset } from '../../utils/circleMath';
+import { getArcSweep, getThumbOffset } from '../../utils/circleMath';
 import type { ThumbConfigType } from '../../types';
 
 type ProgressThumbProps = {
@@ -17,6 +17,7 @@ type ProgressThumbProps = {
   strokeWidth: number;
   clockwise: boolean;
   rotation: number;
+  arcSweepAngle: number;
   activeStrokeColor: string;
   thumbConfig?: ThumbConfigType;
   renderThumb?: () => React.ReactNode;
@@ -36,6 +37,7 @@ const ProgressThumb: React.FC<ProgressThumbProps> = ({
   strokeWidth,
   clockwise,
   rotation,
+  arcSweepAngle,
   activeStrokeColor,
   thumbConfig = {},
   renderThumb,
@@ -64,12 +66,14 @@ const ProgressThumb: React.FC<ProgressThumbProps> = ({
     [size, thumbConfig.color, thumbConfig.borderWidth]
   );
 
+  const sweep = getArcSweep(arcSweepAngle);
   const positionStyle = useAnimatedStyle(() => {
     const { x, y } = getThumbOffset(
       progressFraction.value,
       clockwise,
       circleRadius,
-      rotation
+      rotation,
+      sweep
     );
     return { transform: [{ translateX: x }, { translateY: y }] };
   });

@@ -18,6 +18,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import type { StrokeColorConfigType } from '../types';
+import { getStrokeColorStops } from '../utils/strokeColor';
 import { withPause } from '../utils/withPause';
 import {
   getCircleRadius,
@@ -190,23 +191,10 @@ export default function useAnimatedValue({
     animateTo(current.value, current.delay, current.duration);
   }, [animateTo, animatedValue, paused, startValue]);
 
-  const { colors, values, staticColor } = useMemo(() => {
-    if (!strokeColorConfig || strokeColorConfig.length === 0) {
-      return { colors: null, values: null, staticColor: undefined };
-    }
-    // copy before sorting: never mutate the caller's prop
-    const sorted = [...strokeColorConfig].sort((a, b) => a.value - b.value);
-    // interpolateColor needs at least two stops; with a single entry just
-    // use its color as a static stroke instead.
-    if (sorted.length === 1) {
-      return { colors: null, values: null, staticColor: sorted[0].color };
-    }
-    return {
-      colors: sorted.map(item => item.color),
-      values: sorted.map(item => item.value),
-      staticColor: undefined,
-    };
-  }, [strokeColorConfig]);
+  const { colors, values, staticColor } = useMemo(
+    () => getStrokeColorStops(strokeColorConfig),
+    [strokeColorConfig]
+  );
 
   // Shared by the arc and the thumb so they can never drift apart.
   const progressFraction = useDerivedValue(() =>

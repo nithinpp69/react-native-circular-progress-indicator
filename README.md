@@ -5,13 +5,13 @@
 **Animated, fully customizable circular progress rings for React Native.**<br/>
 Built on Reanimated 4 and react-native-svg. Runs on iOS, Android and Web.
 
-[![npm version](https://img.shields.io/npm/v/react-native-circular-progress-indicator.svg?style=flat-square&color=7c6bff)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
-[![npm downloads](https://img.shields.io/npm/dt/react-native-circular-progress-indicator.svg?style=flat-square&color=2ef2a0)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
-[![CI](https://img.shields.io/github/actions/workflow/status/nithinpp69/react-native-circular-progress-indicator/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/nithinpp69/react-native-circular-progress-indicator/actions/workflows/ci.yml)
-![platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20Web-3ab8ff?style=flat-square)
-[![license](https://img.shields.io/npm/l/react-native-circular-progress-indicator.svg?style=flat-square&color=ff4fd8)](LICENSE)
+[![license](https://img.shields.io/npm/l/react-native-circular-progress-indicator.svg?style=for-the-badge)](LICENSE)
+![platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Web-brightgreen.svg?style=for-the-badge&colorB=191A17)
+[![npm](https://img.shields.io/npm/v/react-native-circular-progress-indicator.svg?style=for-the-badge)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
+[![downloads](https://img.shields.io/npm/dt/react-native-circular-progress-indicator.svg?style=for-the-badge)](https://www.npmjs.com/package/react-native-circular-progress-indicator)
+[![CI](https://img.shields.io/github/actions/workflow/status/nithinpp69/react-native-circular-progress-indicator/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/nithinpp69/react-native-circular-progress-indicator/actions/workflows/ci.yml)
 
-<img src="examples/hero.gif" width="320" alt="Showcase of animated circular progress rings" />
+<img src="examples/hero.gif" width="100%" alt="Showcase of animated circular progress rings" />
 
 ### [📖 Documentation & live playground →](https://nithinpp69.github.io/react-native-circular-progress-indicator/)
 

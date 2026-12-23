@@ -1,5 +1,6 @@
 // Web-only views for the documentation site, which loads this app in iframes:
 //   ?view=hero                      animated ring cluster
+//   ?view=gallery                   every preset in a labelled grid (README GIF)
 //   ?view=recipe&name=<preset>      one Showcase preset, tap to replay
 //   ?view=playground                the full Playground
 //   ?view=prop                      a demo ring whose props the parent page
@@ -7,7 +8,7 @@
 // Any view also accepts postMessage({ type: 'replay' }); the prop view also
 // accepts { type: 'play' } and { type: 'pause' }.
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import type { ProgressRef } from 'react-native-circular-progress-indicator';
 
@@ -93,6 +94,25 @@ function Hero() {
   );
 }
 
+/** Every Showcase preset in a dark labelled grid, for the README GIF. */
+function Gallery() {
+  return (
+    <View style={styles.gallery}>
+      {presets.map(({ name, label, hint, Component }) => (
+        <View key={name} style={styles.galleryCell}>
+          <View style={styles.galleryRing}>
+            <Component
+              radius={name === 'activity-rings' || name === 'battery' ? 58 : 52}
+            />
+          </View>
+          <Text style={styles.galleryLabel}>{label}</Text>
+          <Text style={styles.galleryHint}>{hint}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** Starting point for the props table demo; the parent page overrides keys. */
 const propDemoBase = {
   value: 72,
@@ -145,6 +165,7 @@ export default function Embed({ params }: { params: EmbedParams }) {
   return (
     <View style={styles.root}>
       {params.view === 'hero' && <Hero />}
+      {params.view === 'gallery' && <Gallery />}
       {params.view === 'recipe' && (
         <Recipe name={params.name} radius={params.radius} />
       )}
@@ -159,6 +180,30 @@ export default function Embed({ params }: { params: EmbedParams }) {
 }
 
 const styles = StyleSheet.create({
+  gallery: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignContent: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.bg,
+    padding: 24,
+    rowGap: 22,
+  },
+  galleryCell: { width: 210, alignItems: 'center' },
+  galleryRing: { height: 128, justifyContent: 'center', alignItems: 'center' },
+  galleryLabel: {
+    color: colors.text,
+    fontWeight: '700',
+    fontSize: 14,
+    marginTop: 8,
+  },
+  galleryHint: {
+    color: colors.textDim,
+    fontSize: 11,
+    marginTop: 2,
+    textAlign: 'center',
+  },
   root: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 28 },

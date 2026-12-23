@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
+import type { RenderResult } from '@testing-library/react-native';
 
 import CircularProgress from './index';
 
@@ -226,9 +227,21 @@ describe('render circular progress', () => {
 });
 
 describe('CircularProgress value sizing (#126)', () => {
-  it('sizes the value for the widest of initialValue, maxValue and value', async () => {
+  // Only labels between initialValue and value are ever displayed, so the box
+  // is sized for the wider of those two (maxValue is never shown as text).
+  it('sizes the value for the final label when counting up', async () => {
     const { getByTestId } = await render(
-      <CircularProgress value={50} maxValue={100} />
+      <CircularProgress value={72} maxValue={100} />
+    );
+    expect(
+      getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
+        .children
+    ).toBe('72');
+  });
+
+  it('sizes the value for initialValue when counting down', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress value={5} initialValue={100} maxValue={100} />
     );
     expect(
       getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
@@ -239,7 +252,7 @@ describe('CircularProgress value sizing (#126)', () => {
   it('sizes the value using progressFormatter output', async () => {
     const { getByTestId } = await render(
       <CircularProgress
-        value={50}
+        value={1000}
         maxValue={1000}
         progressFormatter={(v: number) => {
           'worklet';
@@ -251,5 +264,40 @@ describe('CircularProgress value sizing (#126)', () => {
       getByTestId('progress-value-sizer', { includeHiddenElements: true }).props
         .children
     ).toBe('1000 pts');
+  });
+});
+
+describe('CircularProgress value alignment next to affixes', () => {
+  // The value box is sized for the widest label, so a shorter number must hug
+  // its prefix/suffix instead of leaving a gap between them.
+  const alignOf = (screen: RenderResult) =>
+    StyleSheet.flatten(screen.getByTestId('progress-value-text').props.style)
+      .textAlign;
+
+  it('right-aligns the value when there is only a suffix', async () => {
+    const screen = await render(
+      <CircularProgress value={82} valueSuffix="%" />
+    );
+    expect(alignOf(screen)).toBe('right');
+  });
+
+  it('left-aligns the value when there is only a prefix', async () => {
+    const screen = await render(
+      <CircularProgress value={82} valuePrefix="$" />
+    );
+    expect(alignOf(screen)).toBe('left');
+  });
+
+  it('centers the value with both or neither affix', async () => {
+    expect(alignOf(await render(<CircularProgress value={82} />))).toBe(
+      'center'
+    );
+    expect(
+      alignOf(
+        await render(
+          <CircularProgress value={82} valuePrefix="$" valueSuffix="k" />
+        )
+      )
+    ).toBe('center');
   });
 });

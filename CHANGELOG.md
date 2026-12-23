@@ -18,7 +18,7 @@
 - fix: #115 `fontFamily` and other style keys in `titleStyle`/`subtitleStyle` are no longer silently overridden.
 - fix: #123 the dashed progress ring no longer reads as fully filled before reaching 100%.
 - fix: #128 the progress value text is now vertically centered.
-- fix: #126 the progress value text no longer drops digits while counting (e.g. around 9 -> 10). The value box is now sized for the widest label among `initialValue`, `maxValue` and `value` (after `progressFormatter`), and digits render with `fontVariant: ['tabular-nums']`.
+- fix: #126 the progress value text no longer drops digits while counting (e.g. around 9 -> 10). The value box is now sized for the wider of the `initialValue` and `value` labels (after `progressFormatter`), and a shorter number hugs a lone prefix/suffix, and digits render with `fontVariant: ['tabular-nums']`.
 - fix: dashed rings (`dashedStrokeConfig`) no longer have the outer edge of their dashes clipped flat at the top, bottom, left and right.
 - fix: the animated progress value text no longer freezes/snaps back to its initial value shortly after the animation settles on iOS.
 - fix: removed library console warnings on iOS/web from worklet ref captures and animated-props dependency arrays.

@@ -357,10 +357,15 @@ type ProgressValueProps = {
   animatedTextProps: AnimatedProps<TextInputProps>;
   allowFontScaling?: boolean;
   /**
-   * Widest label the value can show; sizes the value box so the animated
+   * Widest label the value will show; sizes the value box so the animated
    * text never has to grow mid-animation. Defaults to `initialValue`.
    */
   sizerText?: string;
+  /**
+   * Horizontal alignment of the value inside its reserved box, so a shorter
+   * number hugs an adjacent prefix/suffix. Defaults to `'center'`.
+   */
+  valueAlign?: 'left' | 'center' | 'right';
 };
 
 type ProgressRef = {

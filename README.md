@@ -441,7 +441,7 @@ CircularProgress component accepts all CircularProgressBase props except the chi
 | valuePrefixStyle            | custom styling to value prefix. Use this to customize the styling of the value prefix. If not provided, the progress value style/colors will be used. | TextStyle | {} | false |
 | valueSuffixStyle            | custom styling to value suffix. Use this to customize the styling of the value suffix. If not provided, the progress value style/colors will be used. | TextStyle | {} | false |
 
-> **Note:** the progress value renders digits with `fontVariant: ['tabular-nums']` and reserves space for the widest label among `initialValue`, `maxValue` and `value` (after `progressFormatter`), so the number never shifts or clips while animating. Overriding `fontVariant` in `progressValueStyle` is supported, but proportional digits may be clipped if a later label is wider than the reserved one.
+> **Note:** the progress value renders digits with `fontVariant: ['tabular-nums']` and reserves space for the wider of the `initialValue` and `value` labels (after `progressFormatter`), so the number never shifts or clips while animating. Overriding `fontVariant` in `progressValueStyle` is supported, but proportional digits may be clipped if a later label is wider than the reserved one.
 
 > **Note:** when `dashedStrokeConfig` is set, `strokeLinecap` is always rendered as `'butt'`, regardless of the value passed — a `round` or `square` cap would otherwise bleed past the dash gaps near the end of the animation (see [MIGRATION.md](MIGRATION.md#5-strokelinecap-is-forced-to-butt-while-dashedstrokeconfig-is-active)).
 

@@ -25,6 +25,7 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
   animatedTextProps,
   allowFontScaling = true,
   sizerText,
+  valueAlign = 'center',
 }: ProgressValueProps) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const inputRef = useRef<any>(null);
@@ -60,6 +61,7 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
 
   const textStyle = [
     computedStyles.input,
+    { textAlign: valueAlign },
     progressValueStyle,
     computedStyles.fromProps,
   ];

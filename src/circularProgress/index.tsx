@@ -80,12 +80,12 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
 
     const sizerText = useMemo(
       () =>
+        // Only labels between initialValue and value are ever displayed.
         getWidestLabel(progressFormatter ?? defaultProgressFormatter, [
-          initialValue,
-          maxValue,
           value,
+          initialValue,
         ]),
-      [progressFormatter, initialValue, maxValue, value]
+      [progressFormatter, initialValue, value]
     );
 
     useImperativeHandle(ref, () => ({
@@ -167,6 +167,14 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
                 animatedTextProps={animatedTextProps}
                 allowFontScaling={allowFontScaling}
                 sizerText={sizerText}
+                // The box is sized for the widest label; hug the lone affix.
+                valueAlign={
+                  !!valueSuffix && !valuePrefix
+                    ? 'right'
+                    : !!valuePrefix && !valueSuffix
+                      ? 'left'
+                      : 'center'
+                }
               />
               {!!valueSuffix && (
                 <Text

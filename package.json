@@ -18,6 +18,8 @@
   "files": [
     "src",
     "lib",
+    "CHANGELOG.md",
+    "MIGRATION.md",
     "!**/*.test.*",
     "!**/__tests__"
   ],

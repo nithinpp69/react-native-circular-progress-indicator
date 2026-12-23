@@ -26,38 +26,65 @@ This project is inspired from this [Youtube tutorial](https://www.youtube.com/wa
 ![](examples/demo11.gif)
 ![](examples/demo12.gif)
 
-## Prerequisites
+## ⚠️ v5 requires the New Architecture
 
- ⚠️ Peer Dependencies
+v5 is a rewrite on top of React Native's New Architecture (Fabric), React 19
+and Reanimated 4. If your app is still on the old architecture, install
+`react-native-circular-progress-indicator@^4` instead — it keeps working as
+before. Upgrading from v4? See [**Migrating from v4 to v5**](MIGRATION.md).
 
- * [react-native-svg](https://www.npmjs.com/package/react-native-svg#installation)
- * [react-native-reanimated-v2](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/)
- * [react-native-redash](https://github.com/wcandillon/react-native-redash#installation)
+## Requirements
 
-This component has a peer dependency on `react-native-reanimated-v2`. `react-native-reanimated-v2` has to be installed and linked into your project.
-Follow [react-native-reanimated-v2](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/) to install the dependency.
+| | Minimum version |
+|---|---|
+| React | >=19.0.0 |
+| React Native | >=0.79.0, **New Architecture enabled** |
+| react-native-reanimated | >=4.0.0 |
+| react-native-worklets | >=0.5.0 |
+| react-native-svg | >=15.0.0 |
 
-This component has a peer dependency on `react-native-svg` to draw the countdown circle. `react-native-svg` has to be installed and linked into your project.
-Follow [react-native-svg](https://www.npmjs.com/package/react-native-svg#installation) to install the dependency.
-
-This component has a peer dependency on `react-native-redash` to make an animation pausable([withPause](https://wcandillon.gitbook.io/redash/animations#withpause)). `react-native-redash` has to be installed and linked into your project.
-Follow [react-native-redash](https://github.com/wcandillon/react-native-redash#installation) to install the dependency. ⚠️IMPORTANT⚠️: make sure the package version is at-least `v15.0.1`
-
+`react-native-worklets` is Reanimated 4's own peer dependency (it moved its
+Babel/worklets runtime into a separate package) — install it alongside
+Reanimated. `react-native-redash` is **no longer required**.
 
 ## Installation
 
- Supported version: react-native >= 0.59.0
+### Expo
 
-  ```bash
-  npm install react-native-circular-progress-indicator
-  ```
-  
-  or
-  
-  ```bash
-  yarn add react-native-circular-progress-indicator
-  ```
-  
+```bash
+npx expo install react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg
+```
+
+`babel-preset-expo` already configures the Reanimated/worklets Babel plugin
+for you — no extra setup needed.
+
+### Bare React Native
+
+```bash
+yarn add react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg
+# or
+npm install react-native-circular-progress-indicator react-native-reanimated react-native-worklets react-native-svg
+```
+
+Add the worklets Babel plugin (`babel.config.js`):
+
+```js
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
+};
+```
+
+Then install pods for iOS:
+
+```bash
+cd ios && pod install
+```
+
+See each library's own installation guide for any additional native setup:
+[react-native-reanimated](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/),
+[react-native-svg](https://www.npmjs.com/package/react-native-svg#installation).
+
 ## Example
 ```jsx
 import CircularProgress from 'react-native-circular-progress-indicator';
@@ -212,8 +239,7 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 #### With multiple child
 
 ⚠️ IMPORTANT ⚠️
-CircularProgressWithChild component has been renamed to CircularProgressBase. The CircularProgressWithChild component is still available in the package but will be removed in the
-next releases Please use the new CircularProgressBase component instead.
+`CircularProgressWithChild` has been renamed to `CircularProgressBase`. `CircularProgressWithChild` is still exported as a deprecated alias but **will be removed in v6** — please migrate to `CircularProgressBase`.
 
 ```jsx
 import { CircularProgressBase } from 'react-native-circular-progress-indicator';
@@ -414,6 +440,20 @@ CircularProgress component accepts all CircularProgressBase props except the chi
 | allowFontScaling            | specifies whether fonts should scale to respect Text Size accessibility settings.     | Bool                          | true                | false    |
 | valuePrefixStyle            | custom styling to value prefix. Use this to customize the styling of the value prefix. If not provided, the progress value style/colors will be used. | TextStyle | {} | false |
 | valueSuffixStyle            | custom styling to value suffix. Use this to customize the styling of the value suffix. If not provided, the progress value style/colors will be used. | TextStyle | {} | false |
+
+> **Note:** when `dashedStrokeConfig` is set, `strokeLinecap` is always rendered as `'butt'`, regardless of the value passed — a `round` or `square` cap would otherwise bleed past the dash gaps near the end of the animation (see [MIGRATION.md](MIGRATION.md#5-strokelinecap-is-forced-to-butt-while-dashedstrokeconfig-is-active)).
+
+## Example app
+
+A runnable Expo example lives in [`example/`](example), covering every prop
+and usage pattern in this README plus imperative `play`/`pause`/`reAnimate`
+controls.
+
+```bash
+yarn example:ios
+yarn example:android
+yarn example:web
+```
 
 ## Methods
 

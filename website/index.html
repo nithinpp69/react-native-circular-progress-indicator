@@ -231,6 +231,7 @@
       <a href="#quick-start">Quick start</a>
       <a href="#recipes">Recipes</a>
       <a href="#playground">Playground</a>
+      <a href="#static">Static rings</a>
       <div class="nav-label">API</div>
       <a href="#props">Props</a>
       <div class="sub">
@@ -270,6 +271,7 @@
         <div class="feature"><b>🎞️ UI-thread animations</b><span>Smooth at 60fps, with <code>play</code> / <code>pause</code> / <code>reAnimate</code>.</span></div>
         <div class="feature"><b>🌈 Gradients &amp; dashes</b><span>Two-color strokes, dashed rings, and colors that change with the value.</span></div>
         <div class="feature"><b>🔤 Rich labels</b><span>Title, subtitle, prefix/suffix and a custom formatter for timers, decimals and units.</span></div>
+        <div class="feature"><b>📋 Static rings for lists</b><span><code>StaticCircularProgress</code> renders without any animation cost.</span></div>
         <div class="feature"><b>🌗 Gauges &amp; half rings</b><span>Any arc from 0&ndash;360&deg; with <code>arcSweepAngle</code>.</span></div>
         <div class="feature"><b>🎯 Thumb at the tip</b><span>A knob or your own icon riding the end of the arc.</span></div>
         <div class="feature"><b>🧩 Your own content</b><span><code>CircularProgressBase</code> renders any children, including nested rings.</span></div>
@@ -533,6 +535,21 @@ export default function Example() {
       </div>
     </section>
 
+    <section id="static">
+      <h2>Static rings (lists)</h2>
+      <p class="lead">For long lists or dashboards where nothing animates, use <code>StaticCircularProgress</code> / <code>StaticCircularProgressBase</code>. They look identical to the animated components at their final value, but render plain SVG and Text with no Reanimated per instance.</p>
+      <div class="code"><pre class="js">import { FlatList } from 'react-native';
+import { StaticCircularProgress } from 'react-native-circular-progress-indicator';
+
+&lt;FlatList
+  data={tasks}
+  renderItem={({ item }) =&gt; (
+    &lt;StaticCircularProgress value={item.progress} radius={22} valueSuffix="%" /&gt;
+  )}
+/&gt;</pre></div>
+      <p>They accept every visual prop (colors, gradient, <code>strokeColorConfig</code>, dashes, <code>arcSweepAngle</code>, <code>rotation</code>, <code>clockwise</code>, thumb, all text props and <code>ellipsizeConfig</code>). Animation-only props are not available: <code>initialValue</code>, <code>duration</code>, <code>delay</code>, <code>startInPausedState</code>, <code>onAnimationComplete</code> and the ref methods.</p>
+    </section>
+
     <section id="props">
       <h2>Props</h2>
       <p class="lead">Click a row marked ◉ to see that prop on the live ring.</p>
@@ -664,7 +681,7 @@ ref.current?.reAnimate(); // restart from initialValue</pre></div>
 
     <section id="types">
       <h2>Types</h2>
-      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>, <code>ThumbConfigType</code>, <code>EllipsizeConfigType</code>, <code>EllipsizeMode</code>.</p>
+      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>, <code>ThumbConfigType</code>, <code>EllipsizeConfigType</code>, <code>EllipsizeMode</code>, <code>StaticCircularProgressProps</code>, <code>StaticCircularProgressBaseProps</code>.</p>
       <p><code>CircularProgressWithChild</code> is a deprecated alias of <code>CircularProgressBase</code>. It will be removed in v6.</p>
     </section>
 

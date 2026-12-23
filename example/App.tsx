@@ -9,12 +9,13 @@ import { StatusBar } from 'expo-status-bar';
 
 import { Segmented } from './src/components/ui';
 import Embed, { getEmbedParams } from './src/embed';
+import ListScreen from './src/screens/ListScreen';
 import PlaygroundScreen from './src/screens/PlaygroundScreen';
 import QAScreen from './src/screens/QAScreen';
 import ShowcaseScreen from './src/screens/ShowcaseScreen';
 import { colors } from './src/theme';
 
-const TABS = ['Showcase', 'Playground', 'QA'] as const;
+const TABS = ['Showcase', 'Playground', 'List', 'QA'] as const;
 type Tab = (typeof TABS)[number];
 
 // No safe-area library: a fixed inset covers the status bar / Dynamic Island.
@@ -43,6 +44,7 @@ export default function App() {
       <View style={styles.screen}>
         {tab === 'Showcase' && <ShowcaseScreen />}
         {tab === 'Playground' && <PlaygroundScreen />}
+        {tab === 'List' && <ListScreen />}
         {tab === 'QA' && <QAScreen />}
       </View>
     </View>

@@ -211,9 +211,9 @@ const Speed = forwardRef<PresetHandle, PresetProps>(({ radius = 52 }, ref) => {
       value={88}
       maxValue={160}
       radius={radius}
-      rotation={-90}
+      arcSweepAngle={270}
       title="km/h"
-      dashedStrokeConfig={{ count: 32, width: 5 }}
+      dashedStrokeConfig={{ count: 28, width: 5 }}
       activeStrokeColor={colors.neonBlue}
       activeStrokeSecondaryColor={colors.neonGreen}
       inActiveStrokeColor={colors.track}
@@ -291,6 +291,58 @@ const Launch = forwardRef<PresetHandle, PresetProps>(({ radius = 52 }, ref) => {
   );
 });
 
+const Fuel = forwardRef<PresetHandle, PresetProps>(({ radius = 52 }, ref) => {
+  const ring = useRef<ProgressRef>(null);
+  useReplay(ref, [ring]);
+  return (
+    <CircularProgress
+      ref={ring}
+      value={68}
+      radius={radius}
+      arcSweepAngle={180}
+      duration={1600}
+      activeStrokeWidth={radius * 0.32}
+      inActiveStrokeWidth={radius * 0.32}
+      strokeLinecap="butt"
+      activeStrokeColor={colors.neonBlue}
+      inActiveStrokeColor={colors.track}
+      progressValueColor={colors.text}
+      valueSuffix="%"
+      title="fuel"
+      titleColor={colors.textDim}
+    />
+  );
+});
+
+const Score = forwardRef<PresetHandle, PresetProps>(({ radius = 52 }, ref) => {
+  const ring = useRef<ProgressRef>(null);
+  useReplay(ref, [ring]);
+  return (
+    <CircularProgress
+      ref={ring}
+      value={742}
+      maxValue={850}
+      radius={radius}
+      arcSweepAngle={300}
+      duration={2000}
+      activeStrokeWidth={4}
+      inActiveStrokeWidth={4}
+      activeStrokeColor={colors.neonGreen}
+      inActiveStrokeColor={colors.track}
+      progressValueColor={colors.text}
+      progressValueFontSize={radius * 0.4}
+      title="credit score"
+      titleColor={colors.textDim}
+      thumbConfig={{ size: 12, borderWidth: 0, color: colors.neonGreen }}
+      strokeColorConfig={[
+        { value: 300, color: colors.neonRed },
+        { value: 600, color: colors.neonYellow },
+        { value: 850, color: colors.neonGreen },
+      ]}
+    />
+  );
+});
+
 export type PresetName =
   | 'default'
   | 'gradient'
@@ -301,7 +353,9 @@ export type PresetName =
   | 'speed'
   | 'download'
   | 'track'
-  | 'launch';
+  | 'launch'
+  | 'fuel'
+  | 'score';
 
 export const presets: {
   name: PresetName;
@@ -353,7 +407,7 @@ export const presets: {
   {
     name: 'speed',
     label: 'Speed',
-    hint: 'Rotation + dashes',
+    hint: '270° arc + dashes',
     Component: Speed,
   },
   {
@@ -373,6 +427,18 @@ export const presets: {
     label: 'Launch',
     hint: 'Custom thumb via renderThumb',
     Component: Launch,
+  },
+  {
+    name: 'fuel',
+    label: 'Fuel',
+    hint: '180° half ring',
+    Component: Fuel,
+  },
+  {
+    name: 'score',
+    label: 'Credit score',
+    hint: '300° arc, color by value',
+    Component: Score,
   },
 ];
 

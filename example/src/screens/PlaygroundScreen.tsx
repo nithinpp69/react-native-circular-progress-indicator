@@ -146,6 +146,15 @@ export default function PlaygroundScreen() {
               onChange={set('rotation')}
               format={v => `${v}°`}
             />
+            <SliderRow
+              label="arcSweepAngle"
+              value={s.arcSweepAngle}
+              min={0}
+              max={360}
+              step={5}
+              onChange={set('arcSweepAngle')}
+              format={v => `${v}°`}
+            />
             <ToggleRow
               label="clockwise"
               value={s.clockwise}

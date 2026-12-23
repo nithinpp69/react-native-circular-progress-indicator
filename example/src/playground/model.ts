@@ -23,6 +23,7 @@ export type PlaygroundState = {
   delay: number;
   clockwise: boolean;
   rotation: number;
+  arcSweepAngle: number;
   startInPausedState: boolean;
   // Stroke
   radius: number;
@@ -75,6 +76,7 @@ export const initialState: PlaygroundState = {
   delay: 0,
   clockwise: true,
   rotation: 0,
+  arcSweepAngle: 360,
   startInPausedState: false,
   radius: 90,
   activeStrokeWidth: 14,
@@ -121,6 +123,7 @@ const libraryDefaults: Partial<Record<string, unknown>> = {
   delay: 0,
   clockwise: true,
   rotation: 0,
+  arcSweepAngle: 360,
   startInPausedState: false,
   radius: 60,
   activeStrokeWidth: 10,
@@ -220,6 +223,7 @@ export function toProps(s: PlaygroundState) {
     delay: s.delay,
     clockwise: s.clockwise,
     rotation: s.rotation,
+    arcSweepAngle: s.arcSweepAngle,
     startInPausedState: s.startInPausedState,
     radius: s.radius,
     activeStrokeWidth: s.activeStrokeWidth,

@@ -270,6 +270,7 @@
         <div class="feature"><b>🎞️ UI-thread animations</b><span>Smooth at 60fps, with <code>play</code> / <code>pause</code> / <code>reAnimate</code>.</span></div>
         <div class="feature"><b>🌈 Gradients &amp; dashes</b><span>Two-color strokes, dashed rings, and colors that change with the value.</span></div>
         <div class="feature"><b>🔤 Rich labels</b><span>Title, subtitle, prefix/suffix and a custom formatter for timers, decimals and units.</span></div>
+        <div class="feature"><b>🌗 Gauges &amp; half rings</b><span>Any arc from 0&ndash;360&deg; with <code>arcSweepAngle</code>.</span></div>
         <div class="feature"><b>🎯 Thumb at the tip</b><span>A knob or your own icon riding the end of the arc.</span></div>
         <div class="feature"><b>🧩 Your own content</b><span><code>CircularProgressBase</code> renders any children, including nested rings.</span></div>
         <div class="feature"><b>🔁 Live props</b><span><code>value</code>, <code>maxValue</code>, colors and widths update after mount.</span></div>
@@ -388,13 +389,13 @@ export default function Example() {
 
         <article class="recipe">
           <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Gauge" src="app/?view=recipe&amp;name=speed&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
-          <div class="body"><h4>Gauge</h4><p>A custom <code>maxValue</code>, <code>rotation</code>, a title and a dashed gradient.</p>
+          <div class="body"><h4>Gauge</h4><p>A 270&deg; arc via <code>arcSweepAngle</code>, a custom <code>maxValue</code>, a title and a dashed gradient.</p>
             <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
   value={88}
   maxValue={160}
-  rotation={-90}
+  arcSweepAngle={270}
   title="km/h"
-  dashedStrokeConfig={{ count: 32, width: 5 }}
+  dashedStrokeConfig={{ count: 28, width: 5 }}
   activeStrokeColor="#3ab8ff"
   activeStrokeSecondaryColor="#2ef2a0"
   inActiveStrokeColor="#232a3d"
@@ -476,6 +477,42 @@ export default function Example() {
 &lt;/CircularProgressBase&gt;</pre></div></details></div>
         </article>
 
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Half ring" src="app/?view=recipe&amp;name=fuel&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Half ring</h4><p><code>arcSweepAngle={180}</code> draws a semicircle. Combine with <code>rotation</code> to open it in any direction.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={68}
+  arcSweepAngle={180}
+  activeStrokeWidth={22}
+  inActiveStrokeWidth={22}
+  strokeLinecap="butt"
+  activeStrokeColor="#3ab8ff"
+  inActiveStrokeColor="#232a3d"
+  valueSuffix="%"
+  title="fuel"
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Score arc" src="app/?view=recipe&amp;name=score&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Score arc</h4><p>A 300&deg; arc with a thumb, colored by value with <code>strokeColorConfig</code>.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={742}
+  maxValue={850}
+  arcSweepAngle={300}
+  activeStrokeWidth={4}
+  inActiveStrokeWidth={4}
+  inActiveStrokeColor="#232a3d"
+  title="credit score"
+  thumbConfig={{ size: 12, borderWidth: 0, color: '#2ef2a0' }}
+  strokeColorConfig={[
+    { value: 300, color: '#ff2d6f' },
+    { value: 600, color: '#ffd43b' },
+    { value: 850, color: '#2ef2a0' },
+  ]}
+/&gt;</pre></div></details></div>
+        </article>
+
       </div>
     </section>
 
@@ -485,7 +522,7 @@ export default function Example() {
       <div class="playground-wrap">
         <div class="playground-frame"><iframe class="demo" style="height:100%" loading="lazy" title="Playground" src="app/?view=playground"></iframe></div>
         <ul class="playground-notes">
-          <li><b>Value</b>: value, maxValue, initialValue, duration, delay, rotation, direction, and the paused start.</li>
+          <li><b>Value</b>: value, maxValue, initialValue, duration, delay, rotation, arc sweep, direction, and the paused start.</li>
           <li><b>Stroke</b>: radius, widths, opacity, line cap, and the thumb (knob or custom).</li>
           <li><b>Color</b>: active and inactive colors, gradient, background, <code>strokeColorConfig</code>.</li>
           <li><b>Dash</b>: dash count and width.</li>
@@ -514,6 +551,8 @@ export default function Example() {
               <tr data-demo='{"delay":1000}'><td><code>delay</code></td><td>number</td><td>0</td><td>Delay before the animation starts, in ms.</td></tr>
               <tr data-demo='{"clockwise":false}'><td><code>clockwise</code></td><td>boolean</td><td>true</td><td>Direction of progress. <code>false</code> fills anti-clockwise.</td></tr>
               <tr data-demo='{"rotation":90}'><td><code>rotation</code></td><td>number</td><td>0</td><td>Rotates the ring, in degrees (-360 to 360).</td></tr>
+              <tr data-demo='{"arcSweepAngle":270}'><td><code>arcSweepAngle</code></td><td>number</td><td>360</td><td>How much of the circle the ring covers (0&ndash;360&deg;). Partial arcs are gauges with the gap centered at the bottom; track, progress, dashes and thumb follow the arc.</td></tr>
+              <tr data-demo='{"arcSweepAngle":180,"rotation":180,"activeStrokeWidth":22,"inActiveStrokeWidth":22,"strokeLinecap":"butt"}'><td><code>arcSweepAngle</code> + <code>rotation</code></td><td></td><td></td><td>A 180&deg; half ring rotated to open upward.</td></tr>
               <tr data-demo='{"startInPausedState":true}'><td><code>startInPausedState</code></td><td>boolean</td><td>false</td><td>Render paused at <code>initialValue</code>. Call <code>play()</code> to start.</td></tr>
               <tr><td><code>onAnimationComplete</code></td><td>() =&gt; void</td><td>() =&gt; null</td><td>Called when an animation reaches its target. Not called when interrupted.</td></tr>
             </tbody>

@@ -41,6 +41,9 @@ const styles = (props: StyleProps) => {
     sizer: {
       opacity: 0,
     },
+    box: {
+      flexShrink: 0,
+    },
   });
 };
 

@@ -194,10 +194,36 @@ Note: `initialValue` is the one exception by design — it's only read on
 mount and when you call `reAnimate()`, since it represents the animation's
 *starting* point (useful for countdown timers), not a live value.
 
+### 7. Text now stays inside the circle, with middle ellipsis by default
+
+In v4 the title was capped at 70% of the component width and truncated with
+`tail`, so long titles/subtitles could still overlap the ring, and a long
+`valuePrefix`/`valueSuffix` simply ran outside the circle.
+
+v5 limits every line to the space inside the ring at its height and
+truncates with **`'middle'`** by default. The number itself is never
+truncated; the prefix/suffix give way to it (each keeps room for at least an
+ellipsis). Configure it with `ellipsizeConfig`:
+
+```tsx
+<CircularProgress
+  value={72}
+  valuePrefix="Remaining balance $"
+  title="Monthly rewards"
+  ellipsizeConfig={{
+    value: 'tail',          // prefix/suffix truncation
+    title: 'tail',          // v4-like title truncation
+    subtitle: 'clip',
+    valueOverflow: 'shrink', // scale the value row down instead of truncating
+  }}
+/>
+```
+
 ## New exported types
 
-`CircularProgressProps` and `CircularProgressBaseProps` are now exported from
-the package entry point, for typing wrapper components or prop objects:
+`CircularProgressProps`, `CircularProgressBaseProps`, `ThumbConfigType`,
+`EllipsizeConfigType` and `EllipsizeMode` are now exported from the package
+entry point, for typing wrapper components or prop objects:
 
 ```ts
 import type {

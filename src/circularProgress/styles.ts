@@ -40,6 +40,23 @@ const styles = (props: StyleProps) => {
       flexDirection: 'row',
       alignItems: 'center',
     },
+    affixShrink: {
+      flexShrink: 1,
+    },
+    // Unconstrained, invisible host for measuring the value row ('shrink').
+    measureHost: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      width: 100000,
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      opacity: 0,
+    },
+    // Matches the animated value's digits (see progressValue styles).
+    tabular: {
+      fontVariant: ['tabular-nums'],
+    },
     rotatingContainer: {
       transform: [{ rotate: `${props.rotation}deg` }],
     },
@@ -59,7 +76,6 @@ const styles = (props: StyleProps) => {
     ),
     title: {
       textAlign: 'center',
-      width: '70%',
       marginTop: props.showProgressValue ? props.radius * 0.05 : 0,
     },
     titleBase: {

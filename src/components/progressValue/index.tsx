@@ -71,7 +71,8 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
   // its layout and digits get clipped. The hidden sizer reserves the widest
   // label's box; the input is laid over it and never needs to resize.
   return (
-    <View>
+    // Never shrinks: the number keeps its reserved width; affixes give way.
+    <View testID="progress-value-box" style={computedStyles.box}>
       <Text
         testID="progress-value-sizer"
         style={[textStyle, computedStyles.sizer]}

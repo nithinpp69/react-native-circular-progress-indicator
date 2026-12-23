@@ -5,6 +5,7 @@ import type {
   CircularProgressBaseProps,
   CircularProgressProps,
   ThumbConfigType,
+  EllipsizeConfigType,
 } from './index';
 
 // Keeps Jest from complaining about an empty test suite when this file is
@@ -20,4 +21,13 @@ it('exports ThumbConfigType', () => {
   const thumb: ThumbConfigType = { size: 20, color: '#fff' };
   const props: CircularProgressProps = { value: 50, thumbConfig: thumb };
   expect(props.thumbConfig?.size).toBe(20);
+});
+
+it('exports EllipsizeConfigType', () => {
+  const config: EllipsizeConfigType = {
+    title: 'tail',
+    valueOverflow: 'shrink',
+  };
+  const props: CircularProgressProps = { value: 50, ellipsizeConfig: config };
+  expect(props.ellipsizeConfig?.title).toBe('tail');
 });

@@ -63,6 +63,28 @@ type StrokeColorConfigType = {
   color: string;
 };
 
+type EllipsizeMode = 'head' | 'middle' | 'tail' | 'clip';
+
+type EllipsizeConfigType = {
+  /**
+   * How the value prefix/suffix are truncated when the value row is too wide
+   * (only with `valueOverflow: 'ellipsize'`; the number itself never is).
+   * @default 'middle'
+   */
+  value?: EllipsizeMode;
+  /** @default 'middle' */
+  title?: EllipsizeMode;
+  /** @default 'middle' */
+  subtitle?: EllipsizeMode;
+  /**
+   * What to do when the value row (prefix + number + suffix) is wider than
+   * the circle: `'ellipsize'` truncates the prefix/suffix, `'shrink'` scales
+   * the whole row down to fit.
+   * @default 'ellipsize'
+   */
+  valueOverflow?: 'ellipsize' | 'shrink';
+};
+
 type ThumbConfigType = {
   /**
    * Diameter of the thumb.
@@ -252,6 +274,12 @@ interface CircularProgressBaseProps extends BaseCircularProgressProps {
 
 interface CircularProgressProps extends BaseCircularProgressProps {
   /**
+   * Truncation of the value prefix/suffix, title and subtitle, and how an
+   * over-wide value row is fitted. All text is kept inside the circle; every
+   * field defaults to `'middle'` ellipsis.
+   */
+  ellipsizeConfig?: EllipsizeConfigType;
+  /**
    * title to display below the progress value. This
    * is useful if you want to display a title below the
    * progress value.
@@ -428,5 +456,7 @@ export type {
   ProgressValueProps,
   StrokeColorConfigType,
   ThumbConfigType,
+  EllipsizeConfigType,
+  EllipsizeMode,
   ProgressRef,
 };

@@ -4,6 +4,7 @@ import { render } from '@testing-library/react-native';
 import type { RenderResult } from '@testing-library/react-native';
 
 import CircularProgress from './index';
+import CircularProgressBase from '../circularProgressBase';
 
 describe('render circular progress', () => {
   it('should render progress with minimum items', async () => {
@@ -299,5 +300,32 @@ describe('CircularProgress value alignment next to affixes', () => {
         )
       )
     ).toBe('center');
+  });
+});
+
+describe('value overlay positioning (#128)', () => {
+  // v4 used StyleSheet.absoluteFillObject, which is undefined on recent React
+  // Native, so the overlay lost its absolute positioning and the value text
+  // rendered below the ring instead of centered on it.
+  const expectCenteredOverlay = (style: unknown) => {
+    expect(StyleSheet.flatten(style as never)).toMatchObject({
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+    });
+  };
+
+  it('overlays the value text on the ring in CircularProgress', async () => {
+    const { getByTestId } = await render(<CircularProgress value={50} />);
+    expectCenteredOverlay(getByTestId('progress-value-container').props.style);
+  });
+
+  it('overlays children on the ring in CircularProgressBase', async () => {
+    const { getByTestId } = await render(<CircularProgressBase value={50} />);
+    expectCenteredOverlay(getByTestId('progress-value-container').props.style);
   });
 });

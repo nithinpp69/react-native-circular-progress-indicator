@@ -17,7 +17,7 @@
 - fix: #104 / #116 the progress percentage now recalculates correctly when `maxValue` changes after mount (note: a `maxValue`-only change jumps the arc to the new fraction instantly rather than animating it).
 - fix: #115 `fontFamily` and other style keys in `titleStyle`/`subtitleStyle` are no longer silently overridden.
 - fix: #123 the dashed progress ring no longer reads as fully filled before reaching 100%.
-- fix: #128 the progress value text is now vertically centered.
+- fix: #128 the progress value text is centered on the ring again on recent React Native. v4 positioned it with `StyleSheet.absoluteFillObject`, which is `undefined` on newer React Native, so the text fell below the ring; v5 uses `StyleSheet.absoluteFill` and also removes the TextInput's default vertical padding.
 - fix: #126 the progress value text no longer drops digits while counting (e.g. around 9 -> 10). The value box is now sized for the wider of the `initialValue` and `value` labels (after `progressFormatter`), and a shorter number hugs a lone prefix/suffix, and digits render with `fontVariant: ['tabular-nums']`.
 - fix: dashed rings (`dashedStrokeConfig`) no longer have the outer edge of their dashes clipped flat at the top, bottom, left and right.
 - fix: the animated progress value text no longer freezes/snaps back to its initial value shortly after the animation settles on iOS.

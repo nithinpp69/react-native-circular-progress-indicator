@@ -82,7 +82,9 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
             dashedStrokeConfig={dashedStrokeConfig}
           />
         </View>
-        <View style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>
+        <View
+          testID="progress-value-container"
+          style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>
           {children}
         </View>
       </View>

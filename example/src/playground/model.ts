@@ -1,3 +1,5 @@
+import React from 'react';
+import { Text } from 'react-native';
 import type { StrokeColorConfigType } from 'react-native-circular-progress-indicator';
 
 import { colors, mono } from '../theme';
@@ -7,6 +9,7 @@ export type FormatterKey = 'round' | 'decimal' | 'pad' | 'clock';
 export type ColorConfigKey = 'none' | 'traffic' | 'neon';
 export type FontKey = 'system' | 'mono' | 'light';
 export type ComponentKey = 'CircularProgress' | 'CircularProgressBase';
+export type ThumbKey = 'none' | 'knob' | 'emoji';
 
 export type PlaygroundState = {
   component: ComponentKey;
@@ -31,6 +34,9 @@ export type PlaygroundState = {
   inActiveStrokeColor: string;
   circleBackgroundColor: string;
   strokeColorConfig: ColorConfigKey;
+  // Thumb
+  thumb: ThumbKey;
+  thumbSize: number; // 0 = library default (1.6 x stroke width)
   // Dash
   dashCount: number;
   dashWidth: number;
@@ -74,6 +80,8 @@ export const initialState: PlaygroundState = {
   inActiveStrokeColor: colors.track,
   circleBackgroundColor: 'transparent',
   strokeColorConfig: 'none',
+  thumb: 'none',
+  thumbSize: 0,
   dashCount: 0,
   dashWidth: 0,
   showProgressValue: true,
@@ -186,6 +194,11 @@ export const fonts: Record<
   light: { fontWeight: '200' },
 };
 
+/** Custom thumb used by the playground's "emoji" option. */
+export function renderEmojiThumb() {
+  return React.createElement(Text, { style: { fontSize: 20 } }, '🚀');
+}
+
 /** Props object passed to the component, derived from playground state. */
 export function toProps(s: PlaygroundState) {
   const font = fonts[s.font];
@@ -212,6 +225,13 @@ export function toProps(s: PlaygroundState) {
       s.dashCount > 0 && s.dashWidth > 0
         ? { count: s.dashCount, width: s.dashWidth }
         : undefined,
+    thumbConfig:
+      s.thumb === 'none'
+        ? undefined
+        : s.thumbSize > 0
+          ? { size: s.thumbSize }
+          : {},
+    renderThumb: s.thumb === 'emoji' ? renderEmojiThumb : undefined,
   };
   if (s.component === 'CircularProgressBase') {
     return base;
@@ -264,6 +284,12 @@ export function toCode(s: PlaygroundState): string {
         preamble.push(`const formatter = ${source};\n`);
         lines.push('  progressFormatter={formatter}');
       }
+      continue;
+    }
+    if (key === 'renderThumb') {
+      lines.push(
+        '  renderThumb={() => <Text style={{ fontSize: 20 }}>🚀</Text>}'
+      );
       continue;
     }
     if (key === 'progressValueStyle' && s.font === 'mono') {

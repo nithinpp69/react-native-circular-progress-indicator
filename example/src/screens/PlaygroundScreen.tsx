@@ -27,6 +27,7 @@ import {
   type FormatterKey,
   type Linecap,
   type PlaygroundState,
+  type ThumbKey,
 } from '../playground/model';
 import { colors, mono, swatches } from '../theme';
 
@@ -193,6 +194,20 @@ export default function PlaygroundScreen() {
               options={['round', 'butt', 'square']}
               value={s.strokeLinecap}
               onChange={set('strokeLinecap')}
+            />
+            <OptionRow<ThumbKey>
+              label="thumb"
+              options={['none', 'knob', 'emoji']}
+              value={s.thumb}
+              onChange={set('thumb')}
+            />
+            <SliderRow
+              label="thumb size"
+              value={s.thumbSize}
+              min={0}
+              max={48}
+              onChange={set('thumbSize')}
+              format={auto}
             />
           </>
         )}

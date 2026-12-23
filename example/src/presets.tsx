@@ -34,6 +34,13 @@ export const formatClock = (v: number) => {
   return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`;
 };
 
+// 0-100 mapped onto a 4:10 track, as m:ss.
+const formatTrack = (v: number) => {
+  'worklet';
+  const s = Math.round((Math.max(0, v) / 100) * 250);
+  return `${Math.floor(s / 60)}:${s % 60 < 10 ? '0' : ''}${s % 60}`;
+};
+
 const batteryColors: StrokeColorConfigType[] = [
   { value: 0, color: colors.neonRed },
   { value: 40, color: colors.neonYellow },
@@ -242,6 +249,48 @@ const Download = forwardRef<PresetHandle, PresetProps>(
   }
 );
 
+const Track = forwardRef<PresetHandle, PresetProps>(({ radius = 52 }, ref) => {
+  const ring = useRef<ProgressRef>(null);
+  useReplay(ref, [ring]);
+  return (
+    <CircularProgress
+      ref={ring}
+      value={64}
+      radius={radius}
+      duration={2400}
+      activeStrokeWidth={6}
+      inActiveStrokeWidth={6}
+      activeStrokeColor={colors.accent}
+      activeStrokeSecondaryColor={colors.neonPink}
+      inActiveStrokeColor={colors.track}
+      progressValueColor={colors.text}
+      progressFormatter={formatTrack}
+      progressValueFontSize={radius * 0.36}
+      title="of 4:10"
+      titleColor={colors.textDim}
+      thumbConfig={{ size: 16, color: '#ffffff', borderWidth: 0 }}
+    />
+  );
+});
+
+const Launch = forwardRef<PresetHandle, PresetProps>(({ radius = 52 }, ref) => {
+  const ring = useRef<ProgressRef>(null);
+  useReplay(ref, [ring]);
+  return (
+    <CircularProgressBase
+      ref={ring}
+      value={78}
+      radius={radius}
+      duration={2200}
+      activeStrokeColor={colors.neonBlue}
+      inActiveStrokeColor={colors.track}
+      thumbConfig={{ size: radius * 0.55 }}
+      renderThumb={() => <Text style={{ fontSize: radius * 0.38 }}>🚀</Text>}>
+      <Text style={[styles.launch, { fontSize: radius * 0.26 }]}>T-minus</Text>
+    </CircularProgressBase>
+  );
+});
+
 export type PresetName =
   | 'default'
   | 'gradient'
@@ -250,7 +299,9 @@ export type PresetName =
   | 'activity-rings'
   | 'battery'
   | 'speed'
-  | 'download';
+  | 'download'
+  | 'track'
+  | 'launch';
 
 export const presets: {
   name: PresetName;
@@ -311,9 +362,22 @@ export const presets: {
     hint: 'Subtitle, filled background',
     Component: Download,
   },
+  {
+    name: 'track',
+    label: 'Now playing',
+    hint: 'Thumb knob at the tip',
+    Component: Track,
+  },
+  {
+    name: 'launch',
+    label: 'Launch',
+    hint: 'Custom thumb via renderThumb',
+    Component: Launch,
+  },
 ];
 
 const styles = StyleSheet.create({
   heart: { color: colors.neonRed },
   bpm: { color: colors.text, fontWeight: '700', marginTop: 2 },
+  launch: { color: colors.textDim, fontWeight: '700' },
 });

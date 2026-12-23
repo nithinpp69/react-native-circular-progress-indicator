@@ -270,6 +270,7 @@
         <div class="feature"><b>🎞️ UI-thread animations</b><span>Smooth at 60fps, with <code>play</code> / <code>pause</code> / <code>reAnimate</code>.</span></div>
         <div class="feature"><b>🌈 Gradients &amp; dashes</b><span>Two-color strokes, dashed rings, and colors that change with the value.</span></div>
         <div class="feature"><b>🔤 Rich labels</b><span>Title, subtitle, prefix/suffix and a custom formatter for timers, decimals and units.</span></div>
+        <div class="feature"><b>🎯 Thumb at the tip</b><span>A knob or your own icon riding the end of the arc.</span></div>
         <div class="feature"><b>🧩 Your own content</b><span><code>CircularProgressBase</code> renders any children, including nested rings.</span></div>
         <div class="feature"><b>🔁 Live props</b><span><code>value</code>, <code>maxValue</code>, colors and widths update after mount.</span></div>
         <div class="feature"><b>📏 Typed &amp; tested</b><span>TypeScript types included, 100% test coverage.</span></div>
@@ -447,6 +448,34 @@ export default function Example() {
 &lt;/CircularProgressBase&gt;</pre></div></details></div>
         </article>
 
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Thumb knob" src="app/?view=recipe&amp;name=track&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Thumb at the tip</h4><p><code>thumbConfig</code> adds a knob that rides the tip of the arc. Pass <code>{}</code> for the default, or set its size and colors.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgress
+  value={64}
+  activeStrokeWidth={6}
+  inActiveStrokeWidth={6}
+  activeStrokeColor="#7c6bff"
+  activeStrokeSecondaryColor="#ff4fd8"
+  inActiveStrokeColor="#232a3d"
+  title="of 4:10"
+  thumbConfig={{ size: 16, color: '#ffffff', borderWidth: 0 }}
+/&gt;</pre></div></details></div>
+        </article>
+
+        <article class="recipe">
+          <div class="stage"><iframe class="demo" style="height:100%" loading="lazy" title="Custom thumb" src="app/?view=recipe&amp;name=launch&amp;radius=70"></iframe><span class="tap">tap to replay</span></div>
+          <div class="body"><h4>Custom thumb</h4><p><code>renderThumb</code> draws any element at the tip, kept upright. <code>thumbConfig.size</code> sets the box it is centered in.</p>
+            <details><summary>Code</summary><div class="code"><pre class="js">&lt;CircularProgressBase
+  value={78}
+  activeStrokeColor="#3ab8ff"
+  inActiveStrokeColor="#232a3d"
+  thumbConfig={{ size: 30 }}
+  renderThumb={() =&gt; &lt;Text style={{ fontSize: 20 }}&gt;🚀&lt;/Text&gt;}&gt;
+  &lt;Text&gt;T-minus&lt;/Text&gt;
+&lt;/CircularProgressBase&gt;</pre></div></details></div>
+        </article>
+
       </div>
     </section>
 
@@ -457,7 +486,7 @@ export default function Example() {
         <div class="playground-frame"><iframe class="demo" style="height:100%" loading="lazy" title="Playground" src="app/?view=playground"></iframe></div>
         <ul class="playground-notes">
           <li><b>Value</b>: value, maxValue, initialValue, duration, delay, rotation, direction, and the paused start.</li>
-          <li><b>Stroke</b>: radius, widths, opacity, line cap.</li>
+          <li><b>Stroke</b>: radius, widths, opacity, line cap, and the thumb (knob or custom).</li>
           <li><b>Color</b>: active and inactive colors, gradient, background, <code>strokeColorConfig</code>.</li>
           <li><b>Dash</b>: dash count and width.</li>
           <li><b>Text</b>: prefix/suffix, title, subtitle, sizes, colors, formatters and style props.</li>
@@ -499,6 +528,9 @@ export default function Example() {
               <tr data-demo='{"strokeLinecap":"butt","activeStrokeWidth":16,"inActiveStrokeWidth":16}'><td><code>strokeLinecap</code></td><td>'round' | 'butt' | 'square'</td><td>'round'</td><td>Line cap of the progress stroke. Treated as <code>'butt'</code> while <code>dashedStrokeConfig</code> is active.</td></tr>
               <tr data-demo='{"inActiveStrokeColor":"#7c6bff","inActiveStrokeOpacity":0.25}'><td><code>inActiveStrokeOpacity</code></td><td>number</td><td>1</td><td>Opacity of the track.</td></tr>
               <tr data-demo='{"dashedStrokeConfig":{"count":30,"width":4}}'><td><code>dashedStrokeConfig</code></td><td>{ count, width }</td><td>{ count: 0, width: 0 }</td><td>Draws the ring as <code>count</code> dashes of <code>width</code>.</td></tr>
+              <tr data-demo='{"thumbConfig":{}}'><td><code>thumbConfig</code></td><td>{ size, color, borderColor, borderWidth }</td><td>undefined</td><td>Shows a knob at the tip of the arc. Defaults: size 1.6 &times; stroke width, white fill, 2px border in the current stroke color.</td></tr>
+              <tr data-demo='{"thumbConfig":{"size":26,"color":"#7c6bff","borderColor":"#ffffff","borderWidth":4},"activeStrokeColor":"#7c6bff"}'><td><code>thumbConfig</code> (custom)</td><td></td><td></td><td>Custom size, fill and border.</td></tr>
+              <tr><td><code>renderThumb</code></td><td>() =&gt; ReactNode</td><td>undefined</td><td>Custom content at the tip instead of the knob (icon, emoji, avatar). Kept upright; display-only.</td></tr>
             </tbody>
           </table>
 
@@ -591,7 +623,7 @@ ref.current?.reAnimate(); // restart from initialValue</pre></div>
 
     <section id="types">
       <h2>Types</h2>
-      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>.</p>
+      <p>Exported: <code>ProgressRef</code>, <code>CircularProgressProps</code>, <code>CircularProgressBaseProps</code>, <code>DashedStrokeConfigType</code>, <code>StrokeColorConfigType</code>, <code>ThumbConfigType</code>.</p>
       <p><code>CircularProgressWithChild</code> is a deprecated alias of <code>CircularProgressBase</code>. It will be removed in v6.</p>
     </section>
 

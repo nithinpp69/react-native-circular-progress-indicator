@@ -46,15 +46,31 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
     [circleRadius]
   );
 
-  const maskUrl = useMemo(
+  const dashedMaskActive = useMemo(
     () =>
-      dashedStrokeConfig &&
-      dashedStrokeConfig?.count > 0 &&
-      dashedStrokeConfig?.width > 0
-        ? `url(#${maskId})`
-        : undefined,
-    [dashedStrokeConfig, maskId]
+      !!dashedStrokeConfig &&
+      dashedStrokeConfig.count > 0 &&
+      dashedStrokeConfig.width > 0,
+    [dashedStrokeConfig]
   );
+
+  const maskUrl = useMemo(
+    () => (dashedMaskActive ? `url(#${maskId})` : undefined),
+    [dashedMaskActive, maskId]
+  );
+
+  // The active circle's visible arc is drawn as a single open sub-path (its
+  // dasharray is just [circumference], giving exactly one dash/gap
+  // transition at the moving "tip"). A `round` linecap paints a disc of
+  // radius strokeWidth/2 centered on that tip, which bleeds the active
+  // color circumferentially past the true progress point. Once a dashed
+  // mask is layered on top, that overshoot bridges the still-inactive
+  // dashes near the tip whenever the remaining progress is smaller than
+  // strokeWidth/2, making the ring look fully filled well before the value
+  // reaches max (#123). The dashed mask's own strokes already render with
+  // butt (square-cut) ends, so forcing butt here removes the overshoot
+  // without changing the non-dashed look (which never sets this mask).
+  const activeStrokeLinecap = dashedMaskActive ? 'butt' : strokeLinecap;
 
   const strokeColor = useMemo(
     () =>
@@ -100,7 +116,7 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
           r={circleRadius}
           fill={COLORS.TRANSPARENT}
           strokeDasharray={circleCircumference}
-          strokeLinecap={strokeLinecap}
+          strokeLinecap={activeStrokeLinecap}
           // Reanimated 4's AnimatedComponent prop types expect its newer
           // CSS-animation-flavoured `animatedProps` shape; the plain object
           // returned by `useAnimatedProps` (and threaded through our own

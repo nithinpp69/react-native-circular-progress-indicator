@@ -137,3 +137,60 @@ describe('ProgressCircle svg ids (#98, #102)', () => {
     expect(activeStop?.stopColor).not.toMatch(/0\.5/);
   });
 });
+
+// react-native-svg's extractStroke converts the `strokeLinecap` string prop
+// into this numeric enum before it reaches the RNSVGCircle host node, so
+// assertions below read the host props as numbers (see
+// node_modules/react-native-svg/src/lib/extract/extractStroke.ts).
+const SVG_LINECAP = { butt: 0, round: 1, square: 2 };
+
+describe('ProgressCircle dashed stroke near max (#123)', () => {
+  // Root cause: the active circle's visible arc is a single open sub-path
+  // (the dasharray is just [circumference], so there is exactly one
+  // dash/gap transition: the moving "tip"). A `round` linecap paints a
+  // disc of radius strokeWidth/2 centered on that tip, extending the
+  // active color past the tip by up to strokeWidth/2 of arc length. Under
+  // a dashed mask that overshoot bridges the still-inactive dashes once
+  // the remaining (uncovered) arc length drops below strokeWidth/2 -- e.g.
+  // value=98 with the reporter's dashedStrokeConfig={count:50, width:1}
+  // leaves only ~3.14 units of circumference uncovered against a ~5 unit
+  // overshoot (strokeWidth 10 / 2), so the ring reads as fully filled well
+  // before value reaches 100. Dashes already render with butt (square-cut)
+  // ends via DashedCircle's own mask stroke, so forcing butt on the active
+  // circle whenever the dashed mask is active removes the overshoot
+  // without touching the non-dashed look.
+  it('forces a butt linecap on the active circle once a dashed mask is active, regardless of the requested strokeLinecap', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={98}
+        strokeLinecap="round"
+        dashedStrokeConfig={{ count: 50, width: 1 }}
+      />
+    );
+
+    const active = getByTestId('progress-circle-active');
+    expect(active.props.strokeLinecap).toBe(SVG_LINECAP.butt);
+  });
+
+  it('leaves the requested strokeLinecap alone when no dashed mask is active (default look unchanged)', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress value={98} strokeLinecap="round" />
+    );
+
+    const active = getByTestId('progress-circle-active');
+    expect(active.props.strokeLinecap).toBe(SVG_LINECAP.round);
+  });
+
+  it('leaves the requested strokeLinecap alone when dashedStrokeConfig has a zero count/width', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={98}
+        strokeLinecap="round"
+        dashedStrokeConfig={{ count: 0, width: 0 }}
+      />
+    );
+
+    const active = getByTestId('progress-circle-active');
+    expect(active.props.strokeLinecap).toBe(SVG_LINECAP.round);
+  });
+});

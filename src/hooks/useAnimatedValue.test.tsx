@@ -339,4 +339,53 @@ describe('useAnimatedValue', () => {
     await advance(16);
     expect(result.current.progressValue.value).toBe('60.0');
   });
+
+  // #126 ("counting is weird"): reporters saw the displayed number skip and
+  // jump backward mid-animation, e.g. "...,8,9,1,11,...,19,2,21" instead of
+  // "...,8,9,10,11,...,19,20,21". Investigation: sampling `progressValue`
+  // (the `useDerivedValue` text feeding the TextInput's `animatedProps`,
+  // see src/hooks/useAnimatedValue.ts and src/components/progressValue)
+  // frame-by-frame here shows the formatted sequence is always monotonic
+  // and never drops a digit, both for a ~1-unit-per-frame animation (where
+  // every integer should appear) and for the library's default duration.
+  // That rules out a bug in the value math / `progressFormatter` rounding
+  // layer under this stack (RN 0.89, Reanimated 4.8, new architecture).
+  // The reports are all tied to older RN versions (e.g. "iOS 0.78" in the
+  // thread) and describe exactly the kind of glitch seen when a native
+  // TextInput's displayed text is mutated out of commit order across the
+  // old bridge -- a transport-level race this JS-side test cannot
+  // reproduce. Can't reproduce at this layer; needs visual confirmation on
+  // real devices (old and new architecture) once Task 7's example app
+  // exists.
+  it('#126 investigation: formatted progress text is monotonic and never skips a digit (1 unit/frame)', async () => {
+    const { result } = await renderHook(
+      (props: UseAnimatedValueProps) => useAnimatedValue(props),
+      { initialProps: { value: 21, duration: 2100 } as UseAnimatedValueProps }
+    );
+    const seen: string[] = [];
+    for (let i = 0; i < 140; i++) {
+      await advance(16);
+      const current = result.current.progressValue.value;
+      if (seen[seen.length - 1] !== current) {
+        seen.push(current);
+      }
+    }
+    expect(seen).toEqual(Array.from({ length: 22 }, (_, value) => `${value}`));
+  });
+
+  it('#126 investigation: formatted progress text is monotonic at the default duration', async () => {
+    const { result } = await renderHook(
+      (props: UseAnimatedValueProps) => useAnimatedValue(props),
+      { initialProps: { value: 100, duration: 500 } as UseAnimatedValueProps }
+    );
+    const seen: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      await advance(16);
+      seen.push(Number(result.current.progressValue.value));
+    }
+    for (let i = 1; i < seen.length; i++) {
+      expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1]);
+    }
+    expect(seen[seen.length - 1]).toBe(100);
+  });
 });

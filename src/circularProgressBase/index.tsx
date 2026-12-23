@@ -2,8 +2,10 @@ import React, { forwardRef, useImperativeHandle, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import ProgressCircle from '../components/progressCircle';
+import ProgressThumb from '../components/progressThumb';
 import useAnimatedValue from '../hooks/useAnimatedValue';
 import COLORS from '../utils/colors';
+import { getCircleRadius, getStrokeWidth } from '../utils/circleMath';
 import type { CircularProgressBaseProps, ProgressRef } from '../types';
 
 import styles from './styles';
@@ -31,10 +33,19 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
       rotation = 0,
       dashedStrokeConfig = { count: 0, width: 0 },
       strokeColorConfig = undefined,
+      thumbConfig,
+      renderThumb,
       children,
     } = props;
 
-    const { animatedCircleProps, play, pause, reAnimate } = useAnimatedValue({
+    const {
+      animatedCircleProps,
+      progressFraction,
+      animatedStrokeColor,
+      play,
+      pause,
+      reAnimate,
+    } = useAnimatedValue({
       initialValue,
       radius,
       maxValue,
@@ -82,6 +93,23 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
             dashedStrokeConfig={dashedStrokeConfig}
           />
         </View>
+        {(thumbConfig || renderThumb) && (
+          <ProgressThumb
+            progressFraction={progressFraction}
+            animatedStrokeColor={animatedStrokeColor}
+            radius={radius}
+            circleRadius={getCircleRadius(
+              radius,
+              getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)
+            )}
+            strokeWidth={getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)}
+            clockwise={clockwise}
+            rotation={rotation}
+            activeStrokeColor={activeStrokeColor}
+            thumbConfig={thumbConfig}
+            renderThumb={renderThumb}
+          />
+        )}
         <View
           testID="progress-value-container"
           style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>

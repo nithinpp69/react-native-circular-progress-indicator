@@ -63,6 +63,29 @@ type StrokeColorConfigType = {
   color: string;
 };
 
+type ThumbConfigType = {
+  /**
+   * Diameter of the thumb.
+   * @default 1.6 x the larger stroke width
+   */
+  size?: number;
+  /**
+   * Fill color of the default knob.
+   * @default '#ffffff'
+   */
+  color?: string;
+  /**
+   * Border color of the default knob.
+   * @default the current stroke color (follows `strokeColorConfig`)
+   */
+  borderColor?: string;
+  /**
+   * Border width of the default knob.
+   * @default 2
+   */
+  borderWidth?: number;
+};
+
 interface BaseProgressCircleProps extends CircleGradientProps {
   /**
    * progress circle background color. Use this to
@@ -140,6 +163,17 @@ interface ProgressCircleProps extends BaseProgressCircleProps {
 }
 
 interface BaseCircularProgressProps extends BaseProgressCircleProps {
+  /**
+   * Show a thumb (knob) at the tip of the progress arc. Pass `{}` for the
+   * default knob, or customize its size and colors. Display-only.
+   */
+  thumbConfig?: ThumbConfigType;
+  /**
+   * Render custom content (icon, emoji, avatar...) at the tip of the progress
+   * arc instead of the default knob. Centered on the tip and kept upright;
+   * `thumbConfig.size` sets the box it is centered in.
+   */
+  renderThumb?: () => React.ReactNode;
   /**
    * progress percentage of the circle. Any change in
    * this value will trigger the animation.
@@ -393,5 +427,6 @@ export type {
   DashedStrokeConfigType,
   ProgressValueProps,
   StrokeColorConfigType,
+  ThumbConfigType,
   ProgressRef,
 };

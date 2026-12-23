@@ -3,6 +3,7 @@ import CircularProgressBase from './circularProgressBase';
 import type {
   DashedStrokeConfigType,
   StrokeColorConfigType,
+  ThumbConfigType,
   ProgressRef,
   CircularProgressProps,
   CircularProgressBaseProps,
@@ -18,6 +19,7 @@ export { CircularProgressWithChild };
 export type {
   DashedStrokeConfigType,
   StrokeColorConfigType,
+  ThumbConfigType,
   ProgressRef,
   CircularProgressProps,
   CircularProgressBaseProps,

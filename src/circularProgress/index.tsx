@@ -2,10 +2,12 @@ import React, { forwardRef, useImperativeHandle, useMemo } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 
 import ProgressCircle from '../components/progressCircle';
+import ProgressThumb from '../components/progressThumb';
 import useAnimatedValue, {
   defaultProgressFormatter,
 } from '../hooks/useAnimatedValue';
 import COLORS from '../utils/colors';
+import { getCircleRadius, getStrokeWidth } from '../utils/circleMath';
 import { getWidestLabel } from '../utils/progressLabel';
 import type { CircularProgressProps, ProgressRef } from '../types';
 import ProgressValue from '../components/progressValue';
@@ -53,10 +55,14 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
       valuePrefixStyle = {},
       valueSuffixStyle = {},
       strokeColorConfig = undefined,
+      thumbConfig,
+      renderThumb,
     } = props;
 
     const {
       animatedCircleProps,
+      progressFraction,
+      animatedStrokeColor,
       animatedTextProps,
       progressValue,
       play,
@@ -140,6 +146,23 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
             dashedStrokeConfig={dashedStrokeConfig}
           />
         </View>
+        {(thumbConfig || renderThumb) && (
+          <ProgressThumb
+            progressFraction={progressFraction}
+            animatedStrokeColor={animatedStrokeColor}
+            radius={radius}
+            circleRadius={getCircleRadius(
+              radius,
+              getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)
+            )}
+            strokeWidth={getStrokeWidth(activeStrokeWidth, inActiveStrokeWidth)}
+            clockwise={clockwise}
+            rotation={rotation}
+            activeStrokeColor={activeStrokeColor}
+            thumbConfig={thumbConfig}
+            renderThumb={renderThumb}
+          />
+        )}
         <View
           testID="progress-value-container"
           style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>

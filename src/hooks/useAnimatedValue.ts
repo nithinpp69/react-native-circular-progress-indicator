@@ -189,24 +189,27 @@ export default function useAnimatedValue({
     };
   }, [strokeColorConfig]);
 
-  const animatedCircleProps = useAnimatedProps(() => {
-    const fraction = getProgressFraction(
-      animatedValue.value,
-      startValue.value,
-      maxValue
-    );
-    const config: Config = {
-      strokeDashoffset: getStrokeDashoffset(
-        circleCircumference,
-        fraction,
-        clockwise
-      ),
-    };
-    const strokeColor =
+  // Shared by the arc and the thumb so they can never drift apart.
+  const progressFraction = useDerivedValue(() =>
+    getProgressFraction(animatedValue.value, startValue.value, maxValue)
+  );
+  const animatedStrokeColor = useDerivedValue(
+    () =>
       staticColor ??
       (colors && values
         ? interpolateColor(animatedValue.value, values, colors)
-        : undefined);
+        : undefined)
+  );
+
+  const animatedCircleProps = useAnimatedProps(() => {
+    const config: Config = {
+      strokeDashoffset: getStrokeDashoffset(
+        circleCircumference,
+        progressFraction.value,
+        clockwise
+      ),
+    };
+    const strokeColor = animatedStrokeColor.value;
     if (strokeColor) {
       config.stroke = strokeColor;
     }
@@ -237,6 +240,8 @@ export default function useAnimatedValue({
   return {
     animatedCircleProps,
     animatedTextProps,
+    progressFraction,
+    animatedStrokeColor,
     progressValue,
     pause,
     play,

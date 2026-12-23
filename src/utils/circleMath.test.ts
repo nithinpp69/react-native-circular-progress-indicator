@@ -1,4 +1,5 @@
 import {
+  getThumbOffset,
   getCircleRadius,
   getCircumference,
   getDashArray,
@@ -72,5 +73,36 @@ describe('circleMath', () => {
     const combinedRoundCapOvershoot = activeStrokeWidth;
 
     expect(remainingArc).toBeLessThan(combinedRoundCapOvershoot);
+  });
+});
+
+describe('getThumbOffset', () => {
+  // Offset of the arc tip from the ring's center, in screen coordinates
+  // (y grows downward). Progress starts at 12 o'clock.
+  const r = 55;
+  const close = (p: { x: number; y: number }, x: number, y: number) => {
+    expect(p.x).toBeCloseTo(x, 6);
+    expect(p.y).toBeCloseTo(y, 6);
+  };
+
+  it("starts at 12 o'clock", () => {
+    close(getThumbOffset(0, true, r, 0), 0, -r);
+  });
+
+  it('moves clockwise by default', () => {
+    close(getThumbOffset(0.25, true, r, 0), r, 0);
+    close(getThumbOffset(0.5, true, r, 0), 0, r);
+    close(getThumbOffset(0.75, true, r, 0), -r, 0);
+    close(getThumbOffset(1, true, r, 0), 0, -r);
+  });
+
+  it('moves counter-clockwise when clockwise is false', () => {
+    close(getThumbOffset(0.25, false, r, 0), -r, 0);
+    close(getThumbOffset(0.5, false, r, 0), 0, r);
+  });
+
+  it('applies the ring rotation (degrees, clockwise)', () => {
+    close(getThumbOffset(0, true, r, 90), r, 0);
+    close(getThumbOffset(0.25, true, r, -90), 0, -r);
   });
 });

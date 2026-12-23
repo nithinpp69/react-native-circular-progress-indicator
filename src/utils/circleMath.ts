@@ -64,3 +64,24 @@ export function getDashArray(
   const gap = Math.max(0, (circumference - count * width) / count);
   return `${width} ${gap}`;
 }
+
+/**
+ * Offset of the progress arc's tip from the ring center, in screen
+ * coordinates (y grows downward). Progress starts at 12 o'clock and moves
+ * clockwise unless `clockwise` is false; `rotation` is the ring rotation in
+ * degrees (clockwise), matching the `rotation` prop.
+ */
+export function getThumbOffset(
+  fraction: number,
+  clockwise: boolean,
+  circleRadius: number,
+  rotation: number
+): { x: number; y: number } {
+  'worklet';
+  const sweep = (clockwise ? 1 : -1) * fraction * 2 * Math.PI;
+  const angle = -Math.PI / 2 + sweep + (rotation * Math.PI) / 180;
+  return {
+    x: circleRadius * Math.cos(angle),
+    y: circleRadius * Math.sin(angle),
+  };
+}

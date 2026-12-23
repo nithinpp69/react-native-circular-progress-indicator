@@ -24,6 +24,7 @@ Every recipe and prop, running live in your browser.
 - 🎞️ Smooth UI-thread animations, with `play` / `pause` / `reAnimate`
 - 🌈 Gradients, dashed rings, and stroke colors that change with the value
 - 🔤 Title, subtitle, prefix/suffix and a custom value formatter
+- 🎯 A thumb at the tip of the arc: a knob or your own icon
 - 🧩 `CircularProgressBase` for your own content, including nested rings
 - 📏 TypeScript types included, 100% test coverage
 

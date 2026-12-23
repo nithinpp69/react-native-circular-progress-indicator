@@ -100,6 +100,21 @@ export default function App() {
           <CircularProgress value={60} />
         </Section>
 
+        <Section
+          title="1b. Non-default radius — crisp ring (#96)"
+          description="Small (radius 30) and large (radius 120, thick 20pt stroke) instances, to check the ring stays crisp (no blur/aliasing) at both ends of the size range."
+        >
+          <View style={styles.row}>
+            <CircularProgress value={60} radius={30} />
+            <CircularProgress
+              value={60}
+              radius={120}
+              activeStrokeWidth={20}
+              inActiveStrokeWidth={20}
+            />
+          </View>
+        </Section>
+
         <Section title="2. Title / subtitle / prefix / suffix">
           <CircularProgress
             value={72}

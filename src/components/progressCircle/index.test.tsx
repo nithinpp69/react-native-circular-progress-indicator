@@ -145,19 +145,25 @@ describe('ProgressCircle svg ids (#98, #102)', () => {
 const SVG_LINECAP = { butt: 0, round: 1, square: 2 };
 
 describe('ProgressCircle dashed stroke near max (#123)', () => {
-  // Root cause: the active circle's visible arc is a single open sub-path
-  // (the dasharray is just [circumference], so there is exactly one
-  // dash/gap transition: the moving "tip"). A `round` linecap paints a
-  // disc of radius strokeWidth/2 centered on that tip, extending the
-  // active color past the tip by up to strokeWidth/2 of arc length. Under
-  // a dashed mask that overshoot bridges the still-inactive dashes once
-  // the remaining (uncovered) arc length drops below strokeWidth/2 -- e.g.
-  // value=98 with the reporter's dashedStrokeConfig={count:50, width:1}
-  // leaves only ~3.14 units of circumference uncovered against a ~5 unit
-  // overshoot (strokeWidth 10 / 2), so the ring reads as fully filled well
-  // before value reaches 100. Dashes already render with butt (square-cut)
+  // Root cause: the active circle's visible stroke is a single "on" arc
+  // from the path's fixed start point (p=0) to the moving tip
+  // (p=C*fraction); its dasharray is just [circumference], so that's the
+  // only "on" interval per lap. Both ends of that open sub-path are free
+  // ends, so a `round` linecap caps *both*: the moving tip, and the fixed
+  // start point. Because the circle is closed, the shrinking "off" gap
+  // (from the tip around to the start point) is flanked by both caps at
+  // once -- the tip's cap bleeds into the near side of the gap and the
+  // start point's cap bleeds into the far side of the *same* gap (it sits
+  // right next to the start point via wraparound). Each cap overshoots by
+  // strokeWidth/2, so together they close the whole gap once its length
+  // drops below a full strokeWidth, not just strokeWidth/2. E.g. value=98
+  // with the reporter's dashedStrokeConfig={count:50, width:1} leaves only
+  // ~3.14 units of circumference uncovered against a combined ~10 unit
+  // overshoot (strokeWidth 10), so the ring reads as fully filled well
+  // before value reaches 100 (onset is actually around value~93.6% for
+  // this config, not ~96%). Dashes already render with butt (square-cut)
   // ends via DashedCircle's own mask stroke, so forcing butt on the active
-  // circle whenever the dashed mask is active removes the overshoot
+  // circle whenever the dashed mask is active removes both overshoots
   // without touching the non-dashed look.
   it('forces a butt linecap on the active circle once a dashed mask is active, regardless of the requested strokeLinecap', async () => {
     const { getByTestId } = await render(

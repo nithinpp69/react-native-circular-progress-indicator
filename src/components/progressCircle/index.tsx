@@ -59,17 +59,20 @@ const ProgressCircle: React.FC<ProgressCircleProps> = ({
     [dashedMaskActive, maskId]
   );
 
-  // The active circle's visible arc is drawn as a single open sub-path (its
-  // dasharray is just [circumference], giving exactly one dash/gap
-  // transition at the moving "tip"). A `round` linecap paints a disc of
-  // radius strokeWidth/2 centered on that tip, which bleeds the active
-  // color circumferentially past the true progress point. Once a dashed
-  // mask is layered on top, that overshoot bridges the still-inactive
-  // dashes near the tip whenever the remaining progress is smaller than
-  // strokeWidth/2, making the ring look fully filled well before the value
-  // reaches max (#123). The dashed mask's own strokes already render with
-  // butt (square-cut) ends, so forcing butt here removes the overshoot
-  // without changing the non-dashed look (which never sets this mask).
+  // The active circle's visible stroke is a single "on" arc running from
+  // the path's fixed start point to the moving progress tip (its
+  // dasharray is just [circumference], so that's the only "on" interval
+  // per lap). Both ends of that open sub-path -- the start point AND the
+  // tip -- are free ends, so a `round` linecap caps both with a disc of
+  // radius strokeWidth/2. Because the circle is closed, the shrinking
+  // "off" gap between the tip and the start point gets bled into from
+  // *both* sides at once, so the two caps together can close a gap up to
+  // a full strokeWidth wide, not just strokeWidth/2. Once a dashed mask is
+  // layered on top, that combined overshoot bridges the still-inactive
+  // dashes near the tip well before the value reaches max (#123). The
+  // dashed mask's own strokes already render with butt (square-cut) ends,
+  // so forcing butt here removes both overshoots without changing the
+  // non-dashed look (which never sets this mask).
   const activeStrokeLinecap = dashedMaskActive ? 'butt' : strokeLinecap;
 
   const strokeColor = useMemo(

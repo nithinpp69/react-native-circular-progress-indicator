@@ -80,6 +80,11 @@ interface BaseProgressCircleProps extends CircleGradientProps {
   radius?: number;
   /**
    * progress stroke line cap.
+   *
+   * Ignored (treated as `'butt'`) whenever `dashedStrokeConfig` is active:
+   * a `round` cap on the active circle bleeds past the progress tip and
+   * the arc's start point, which would otherwise bridge the dash gaps
+   * near max value. See #123.
    */
   strokeLinecap?: StrokeLineCapType;
   /**

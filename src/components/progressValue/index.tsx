@@ -28,19 +28,19 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const inputRef = useRef<any>(null);
 
-  // Always call the hook (no conditional hook call / lint disable needed);
-  // the reaction itself is a no-op off web, where `animatedProps` already
-  // drives the native `TextInput` directly.
+  // Web only: write the text straight to the DOM input. Off web,
+  // `animatedProps` drives the native `TextInput` instead, so the reaction
+  // gets `null` rather than the ref: native copies a worklet's closure to the
+  // UI runtime, and a ref holding a host element can't be copied (Worklets
+  // warns once per instance). The hook itself is always called.
+  const webInputRef = Platform.OS === 'web' ? inputRef : null;
   useAnimatedReaction(
     () => {
       return progressValue.value;
     },
     (data, prevData) => {
-      if (Platform.OS !== 'web') {
-        return;
-      }
-      if (data !== prevData && inputRef.current) {
-        inputRef.current.value = data;
+      if (webInputRef && data !== prevData && webInputRef.current) {
+        webInputRef.current.value = data;
       }
     }
   );

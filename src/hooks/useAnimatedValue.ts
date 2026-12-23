@@ -194,17 +194,25 @@ export default function useAnimatedValue({
       config.stroke = strokeColor;
     }
     return config;
-  }, [maxValue, clockwise, circleCircumference, colors, values, staticColor]);
+  });
 
-  // No deps array: on native Reanimated tracks the worklet's closure
-  // (including progressFormatter) itself and warns if deps are passed.
+  // No deps arrays on these hooks: Reanimated tracks each worklet's closure
+  // (maxValue, clockwise, progressFormatter, ...) itself, on native and on
+  // web (babel plugin), and on native it warns if deps are passed.
   const progressValue = useDerivedValue(() => {
     return `${progressFormatter(animatedValue.value)}`;
   });
 
   const animatedTextProps = useAnimatedProps(() => {
+    const text = progressValue.value;
     return {
-      text: progressValue.value,
+      // `text` is TextInput's native prop: it updates the number every frame.
+      text,
+      // Once an animation settles, Reanimated 4 re-renders the component with
+      // the settled animated props as JS props. TextInput drops a JS `text`
+      // prop and derives native `text` from `value ?? defaultValue`, so
+      // without this the number snaps back to `initialValue` (iOS).
+      defaultValue: text,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } as any;
   });

@@ -1,13 +1,30 @@
 import React, { createRef } from 'react';
+import { Platform } from 'react-native';
 import { act, render, renderHook, screen } from '@testing-library/react-native';
+import { useAnimatedProps } from 'react-native-reanimated';
 
+import CircularProgress from '../circularProgress';
 import CircularProgressBase from '../circularProgressBase';
 import type { ProgressRef } from '../types';
 import { getCircleRadius, getCircumference } from '../utils/circleMath';
-import { advance, getActiveDashoffset } from '../testUtils';
+import {
+  advance,
+  getActiveDashoffset,
+  getAnimatedTextProps,
+} from '../testUtils';
 import useAnimatedValue, {
   type UseAnimatedValueProps,
 } from './useAnimatedValue';
+
+// Pass-through spy on useAnimatedProps so tests can inspect how the hook
+// calls it (the real implementation still runs).
+jest.mock('react-native-reanimated', () => {
+  const actual = jest.requireActual('react-native-reanimated');
+  return {
+    ...actual,
+    useAnimatedProps: jest.fn(actual.useAnimatedProps),
+  };
+});
 
 // radius 60, stroke 10 (defaults) -> drawn radius 55
 const C = getCircumference(getCircleRadius(60, 10));
@@ -387,5 +404,51 @@ describe('useAnimatedValue', () => {
       expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1]);
     }
     expect(seen[seen.length - 1]).toBe(100);
+  });
+
+  // Native Reanimated ignores a deps array and logs "[Reanimated]
+  // Dependencies should only be used on the web..." when one is passed; it
+  // tracks the worklet's closure instead (which the reactivity tests above
+  // still cover).
+  it('never passes a deps array to useAnimatedProps on native', async () => {
+    expect(Platform.OS).not.toBe('web');
+    const spy = jest.mocked(useAnimatedProps);
+    spy.mockClear();
+    await renderHook(() =>
+      useAnimatedValue({
+        value: 60,
+        strokeColorConfig: [
+          { color: 'red', value: 0 },
+          { color: 'blue', value: 100 },
+        ],
+      })
+    );
+    expect(spy).toHaveBeenCalled();
+    for (const call of spy.mock.calls) {
+      expect(call[1]).toBeUndefined();
+    }
+  });
+
+  // iOS regression (Reanimated 4, FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS):
+  // once an animation settles, Reanimated re-renders the animated component
+  // with the settled animated props spread over its JS props. TextInput
+  // ignores a JS `text` prop and always sends native `text` derived from
+  // `value ?? defaultValue`, so a bag holding only `text` snapped the number
+  // back to `initialValue`. The bag must carry the text as `defaultValue` too.
+  it('animated text props survive a settled re-render of the real TextInput', async () => {
+    await render(<CircularProgress value={60} duration={500} />);
+    await advance(600);
+    const settled = getAnimatedTextProps(screen);
+    expect(settled.text).toBe('60');
+
+    // Reproduce Reanimated's settled render against the real (unmocked)
+    // TextInput: JS props first, then the settled animated props.
+    const RealTextInput = jest.requireActual(
+      'react-native/Libraries/Components/TextInput/TextInput'
+    ).default;
+    await screen.rerender(
+      <RealTextInput testID="settled" defaultValue="0" {...settled} />
+    );
+    expect(screen.getByTestId('settled').props.text).toBe('60');
   });
 });

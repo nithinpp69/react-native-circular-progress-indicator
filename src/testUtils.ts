@@ -45,3 +45,25 @@ export async function advance(ms: number): Promise<void> {
     jest.advanceTimersByTime(ms);
   });
 }
+
+/**
+ * Reads the live animated props bag Reanimated computed for the progress
+ * value `TextInput` (`testID="progress-value-text"`), i.e. what
+ * `animatedTextProps` currently resolves to.
+ */
+export function getAnimatedTextProps(
+  screen: typeof Screen
+): Record<string, unknown> {
+  const host = screen.getByTestId('progress-value-text') as unknown as {
+    unstable_fiber: Fiber | null;
+  };
+  let fiber = host.unstable_fiber;
+  while (fiber) {
+    const animatedProps = fiber.stateNode?.jestAnimatedProps?.value;
+    if (animatedProps) {
+      return animatedProps;
+    }
+    fiber = fiber.return;
+  }
+  throw new Error('No Reanimated animated component found above host node');
+}

@@ -63,9 +63,11 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
       [radius, rotation]
     );
 
+    const computedStyles = useMemo(() => styles(styleProps), [styleProps]);
+
     return (
-      <View style={styles(styleProps).container} testID="progress-bar">
-        <View style={styles(styleProps).rotatingContainer}>
+      <View style={computedStyles.container} testID="progress-bar">
+        <View style={computedStyles.rotatingContainer}>
           <ProgressCircle
             circleBackgroundColor={circleBackgroundColor}
             radius={radius}
@@ -80,8 +82,7 @@ const CircularProgressBase = forwardRef<ProgressRef, CircularProgressBaseProps>(
             dashedStrokeConfig={dashedStrokeConfig}
           />
         </View>
-        <View
-          style={[StyleSheet.absoluteFill, styles(styleProps).valueContainer]}>
+        <View style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>
           {children}
         </View>
       </View>

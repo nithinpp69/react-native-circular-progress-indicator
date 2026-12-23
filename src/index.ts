@@ -4,9 +4,21 @@ import type {
   DashedStrokeConfigType,
   StrokeColorConfigType,
   ProgressRef,
+  CircularProgressProps,
+  CircularProgressBaseProps,
 } from './types';
 
 export default CircularProgress;
 export { CircularProgressBase };
-export { CircularProgressBase as CircularProgressWithChild };
-export type { DashedStrokeConfigType, StrokeColorConfigType, ProgressRef };
+/**
+ * @deprecated Use CircularProgressBase. Removed in v6.
+ */
+const CircularProgressWithChild = CircularProgressBase;
+export { CircularProgressWithChild };
+export type {
+  DashedStrokeConfigType,
+  StrokeColorConfigType,
+  ProgressRef,
+  CircularProgressProps,
+  CircularProgressBaseProps,
+};

@@ -5,17 +5,23 @@ type StyleProps = {
   radius: number;
   progressValueColor?: string;
   progressValueFontSize?: number;
-  progressValueStyle?: TextStyle;
   activeStrokeColor?: string;
-  titleStyle?: TextStyle;
   titleColor?: string;
   titleFontSize?: number;
   showProgressValue?: boolean;
   subtitleColor?: string;
   subtitleFontSize?: number;
-  subtitleStyle: TextStyle;
   rotation: number;
 };
+
+// Builds a style object with only the keys an explicit prop (e.g.
+// `titleColor`) actually sets, so it can sit on top of the user's own
+// `*Style` prop in a style array and override just those keys -- any
+// non-conflicting key the user set (e.g. `fontFamily`, #115) survives.
+const fromExplicitProps = (color?: string, fontSize?: number): TextStyle => ({
+  ...(color !== undefined ? { color } : {}),
+  ...(fontSize !== undefined ? { fontSize } : {}),
+});
 
 const styles = (props: StyleProps) => {
   return StyleSheet.create({
@@ -37,39 +43,38 @@ const styles = (props: StyleProps) => {
     rotatingContainer: {
       transform: [{ rotate: `${props.rotation}deg` }],
     },
-    fromProps: {
-      fontSize:
-        props.progressValueFontSize ||
-        props.progressValueStyle?.fontSize ||
-        props.radius / 2,
-      color:
-        props.progressValueColor ||
-        props.progressValueStyle?.color ||
-        props.activeStrokeColor,
-    },
     input: {
       fontWeight: 'bold',
       textAlign: 'center',
+      // #128: vertically center the value/prefix/suffix text.
+      padding: 0,
+      includeFontPadding: false,
+      textAlignVertical: 'center',
+      color: props.activeStrokeColor,
+      fontSize: props.radius / 2,
     },
+    fromProps: fromExplicitProps(
+      props.progressValueColor,
+      props.progressValueFontSize
+    ),
     title: {
       textAlign: 'center',
       width: '70%',
       marginTop: props.showProgressValue ? props.radius * 0.05 : 0,
-      color:
-        props.titleColor || props.titleStyle?.color || props.activeStrokeColor,
-      fontSize:
-        props.titleFontSize || props.titleStyle?.fontSize || props.radius / 4,
     },
-    subtitle: {
-      color:
-        props.subtitleColor ||
-        props.subtitleStyle?.color ||
-        props.activeStrokeColor,
-      fontSize:
-        props.subtitleFontSize ||
-        props.subtitleStyle?.fontSize ||
-        props.radius / 5,
+    titleBase: {
+      color: props.activeStrokeColor,
+      fontSize: props.radius / 4,
     },
+    titleFromProps: fromExplicitProps(props.titleColor, props.titleFontSize),
+    subtitleBase: {
+      color: props.activeStrokeColor,
+      fontSize: props.radius / 5,
+    },
+    subtitleFromProps: fromExplicitProps(
+      props.subtitleColor,
+      props.subtitleFontSize
+    ),
   });
 };
 

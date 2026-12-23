@@ -91,36 +91,32 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
         rotation,
         progressValueColor,
         progressValueFontSize,
-        progressValueStyle,
         activeStrokeColor,
-        titleStyle,
         titleColor,
         titleFontSize,
         showProgressValue,
         subtitleColor,
         subtitleFontSize,
-        subtitleStyle,
       }),
       [
         radius,
         rotation,
         progressValueColor,
         progressValueFontSize,
-        progressValueStyle,
         activeStrokeColor,
-        titleStyle,
         titleColor,
         titleFontSize,
         showProgressValue,
         subtitleColor,
         subtitleFontSize,
-        subtitleStyle,
       ]
     );
 
+    const computedStyles = useMemo(() => styles(styleProps), [styleProps]);
+
     return (
-      <View style={styles(styleProps).container} testID="progress-bar">
-        <View style={styles(styleProps).rotatingContainer}>
+      <View style={computedStyles.container} testID="progress-bar">
+        <View style={computedStyles.rotatingContainer}>
           <ProgressCircle
             circleBackgroundColor={circleBackgroundColor}
             radius={radius}
@@ -135,17 +131,16 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
             dashedStrokeConfig={dashedStrokeConfig}
           />
         </View>
-        <View
-          style={[StyleSheet.absoluteFill, styles(styleProps).valueContainer]}>
+        <View style={[StyleSheet.absoluteFill, computedStyles.valueContainer]}>
           {showProgressValue && (
-            <View style={styles(styleProps).valueContainerRow}>
+            <View style={computedStyles.valueContainerRow}>
               {!!valuePrefix && (
                 <Text
                   testID="progress-bar-value-prefix"
                   style={[
-                    styles(styleProps).input,
+                    computedStyles.input,
                     progressValueStyle,
-                    styles(styleProps).fromProps,
+                    computedStyles.fromProps,
                     valuePrefixStyle,
                   ]}
                   allowFontScaling={allowFontScaling}>
@@ -167,9 +162,9 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
                 <Text
                   testID="progress-bar-value-suffix"
                   style={[
-                    styles(styleProps).input,
+                    computedStyles.input,
                     progressValueStyle,
-                    styles(styleProps).fromProps,
+                    computedStyles.fromProps,
                     valueSuffixStyle,
                   ]}
                   allowFontScaling={allowFontScaling}>
@@ -181,7 +176,12 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
           {title && title !== '' ? (
             <Text
               testID="progress-title-text"
-              style={[styles(styleProps).title, titleStyle]}
+              style={[
+                computedStyles.title,
+                computedStyles.titleBase,
+                titleStyle,
+                computedStyles.titleFromProps,
+              ]}
               numberOfLines={1}
               allowFontScaling={allowFontScaling}>
               {title}
@@ -191,9 +191,10 @@ const CircularProgress = forwardRef<ProgressRef, CircularProgressProps>(
             <Text
               testID="progress-subtitle-text"
               style={[
-                styles(styleProps).title,
-                styles(styleProps).subtitle,
+                computedStyles.title,
+                computedStyles.subtitleBase,
                 subtitleStyle,
+                computedStyles.subtitleFromProps,
               ]}
               numberOfLines={1}
               allowFontScaling={allowFontScaling}>

@@ -28,37 +28,34 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const inputRef = useRef<any>(null);
 
-  if (Platform.OS === 'web') {
-    // only run the reaction on web platform.
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useAnimatedReaction(
-      () => {
-        return progressValue.value;
-      },
-      (data, prevData) => {
-        if (data !== prevData && inputRef.current) {
-          inputRef.current.value = data;
-        }
+  // Always call the hook (no conditional hook call / lint disable needed);
+  // the reaction itself is a no-op off web, where `animatedProps` already
+  // drives the native `TextInput` directly.
+  useAnimatedReaction(
+    () => {
+      return progressValue.value;
+    },
+    (data, prevData) => {
+      if (Platform.OS !== 'web') {
+        return;
       }
-    );
-  }
+      if (data !== prevData && inputRef.current) {
+        inputRef.current.value = data;
+      }
+    }
+  );
 
   const styleProps = useMemo(
     () => ({
       radius,
       progressValueColor,
       progressValueFontSize,
-      progressValueStyle,
       activeStrokeColor,
     }),
-    [
-      radius,
-      progressValueColor,
-      progressValueFontSize,
-      progressValueStyle,
-      activeStrokeColor,
-    ]
+    [radius, progressValueColor, progressValueFontSize, activeStrokeColor]
   );
+
+  const computedStyles = useMemo(() => styles(styleProps), [styleProps]);
 
   return (
     <AnimatedInput
@@ -68,9 +65,9 @@ const ProgressValue: React.FC<ProgressValueProps> = ({
       editable={false}
       defaultValue={`${initialValue}`}
       style={[
-        styles(styleProps).input,
+        computedStyles.input,
         progressValueStyle,
-        styles(styleProps).fromProps,
+        computedStyles.fromProps,
       ]}
       // Reanimated 4's AnimatedComponent prop types expect its newer
       // CSS-animation-flavoured `animatedProps` shape; the plain object

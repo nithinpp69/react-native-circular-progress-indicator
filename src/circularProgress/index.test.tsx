@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
 
 import CircularProgress from './index';
@@ -52,9 +53,10 @@ describe('render circular progress', () => {
     const { getByTestId } = await render(
       <CircularProgress value={50} progressValueColor="blue" />
     );
-    expect(getByTestId('progress-value-text').props.style[2].color).toBe(
-      'blue'
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-value-text').props.style
     );
+    expect(flattened.color).toBe('blue');
   });
 
   it('should render the progress value in the given style', async () => {
@@ -64,10 +66,106 @@ describe('render circular progress', () => {
         progressValueStyle={{ fontSize: 12, fontWeight: 'bold' }}
       />
     );
-    expect(getByTestId('progress-value-text').props.style[1]).toEqual({
-      fontSize: 12,
-      fontWeight: 'bold',
-    });
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-value-text').props.style
+    );
+    expect(flattened.fontSize).toBe(12);
+    expect(flattened.fontWeight).toBe('bold');
+  });
+
+  it('applies fontFamily from progressValueStyle to prefix and suffix text', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        valuePrefix="$"
+        valueSuffix="%"
+        progressValueStyle={{ fontFamily: 'Menlo' }}
+      />
+    );
+    const prefix = StyleSheet.flatten(
+      getByTestId('progress-bar-value-prefix').props.style
+    );
+    const suffix = StyleSheet.flatten(
+      getByTestId('progress-bar-value-suffix').props.style
+    );
+    expect(prefix.fontFamily).toBe('Menlo');
+    expect(suffix.fontFamily).toBe('Menlo');
+  });
+
+  it('explicit titleColor/titleFontSize win over titleStyle keys', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        title="hello"
+        titleColor="red"
+        titleFontSize={30}
+        titleStyle={{ color: 'blue', fontSize: 12 }}
+      />
+    );
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-title-text').props.style
+    );
+    expect(flattened.color).toBe('red');
+    expect(flattened.fontSize).toBe(30);
+  });
+
+  it('non-conflicting titleStyle keys (fontFamily) survive', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        title="hello"
+        titleStyle={{ fontFamily: 'Menlo' }}
+      />
+    );
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-title-text').props.style
+    );
+    expect(flattened.fontFamily).toBe('Menlo');
+  });
+
+  it('explicit subtitleColor/subtitleFontSize win over subtitleStyle keys', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        subtitle="hello"
+        subtitleColor="red"
+        subtitleFontSize={30}
+        subtitleStyle={{ color: 'blue', fontSize: 12 }}
+      />
+    );
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-subtitle-text').props.style
+    );
+    expect(flattened.color).toBe('red');
+    expect(flattened.fontSize).toBe(30);
+  });
+
+  it('non-conflicting subtitleStyle keys (fontFamily) survive', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        subtitle="hello"
+        subtitleStyle={{ fontFamily: 'Menlo' }}
+      />
+    );
+    const flattened = StyleSheet.flatten(
+      getByTestId('progress-subtitle-text').props.style
+    );
+    expect(flattened.fontFamily).toBe('Menlo');
+  });
+
+  it('progressFormatter may return any string (#113)', async () => {
+    const { getByTestId } = await render(
+      <CircularProgress
+        value={50}
+        progressFormatter={v => {
+          'worklet';
+
+          return `${Math.round(v)} pts`;
+        }}
+      />
+    );
+    expect(getByTestId('progress-value-text')).toBeTruthy();
   });
 
   it('should render prefix', async () => {

@@ -35,3 +35,11 @@ lib/
 !.yarn/sdks
 !.yarn/versions
 .pnp.*
+
+# Expo example app (Continuous Native Generation + build output)
+example/.expo/
+example/dist/
+example/web-build/
+example/ios/
+example/android/
+example/expo-env.d.ts

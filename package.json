@@ -28,7 +28,11 @@
     "test": "jest",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "prepare": "bob build"
+    "prepare": "bob build",
+    "example": "yarn workspace example start",
+    "example:ios": "yarn workspace example ios",
+    "example:android": "yarn workspace example android",
+    "example:web": "yarn workspace example web"
   },
   "repository": {
     "name": "GitHub",
@@ -128,6 +132,11 @@
     ],
     "modulePathIgnorePatterns": [
       "<rootDir>/lib/"
+    ],
+    "testPathIgnorePatterns": [
+      "<rootDir>/node_modules/",
+      "<rootDir>/lib/",
+      "<rootDir>/example/"
     ],
     "resolver": "react-native-reanimated/jest/resolver",
     "transformIgnorePatterns": [

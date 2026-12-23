@@ -22,6 +22,7 @@
 - fix: #126 the progress value text no longer drops digits while counting (e.g. around 9 -> 10). The value box is now sized for the wider of the `initialValue` and `value` labels (after `progressFormatter`), and a shorter number hugs a lone prefix/suffix, and digits render with `fontVariant: ['tabular-nums']`.
 - fix: dashed rings (`dashedStrokeConfig`) no longer have the outer edge of their dashes clipped flat at the top, bottom, left and right.
 - fix: the animated progress value text no longer freezes/snaps back to its initial value shortly after the animation settles on iOS.
+- fix: `strokeColorConfig` now animates the stroke color on web too. react-native-svg's web renderer only applies an animated `stroke` given as a processed color, so v5 sends that form on web (native still receives the color string).
 - fix: #127 no more `[Reanimated] createAnimatedPropAdapter is no longer necessary in Reanimated 4` warning flooding the console; animated stroke colors (`strokeColorConfig`) no longer use the adapter.
 - fix: removed library console warnings on iOS/web from worklet ref captures and animated-props dependency arrays.
 - fix (presumed — could not be confirmed against the original report): #102 a single-entry `strokeColorConfig` no longer crashes on mount; the exact crash signature described in the report was reproduced and fixed here, but the original report itself was never confirmed upstream.

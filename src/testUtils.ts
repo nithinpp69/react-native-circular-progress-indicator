@@ -36,6 +36,22 @@ export function getActiveDashoffset(screen: typeof Screen): number {
   throw new Error('No Reanimated animated component found above host node');
 }
 
+/** Reads the live animated `stroke` of the active progress circle. */
+export function getActiveStroke(screen: typeof Screen): unknown {
+  const host = screen.getByTestId('progress-circle-active') as unknown as {
+    unstable_fiber: Fiber | null;
+  };
+  let fiber = host.unstable_fiber;
+  while (fiber) {
+    const animatedProps = fiber.stateNode?.jestAnimatedProps?.value;
+    if (animatedProps) {
+      return animatedProps.stroke;
+    }
+    fiber = fiber.return;
+  }
+  throw new Error('No Reanimated animated component found above host node');
+}
+
 /**
  * Advances Jest fake timers (and so Reanimated frames) inside `act`.
  * Async because RNTL 14's `act` is always async; must be awaited.

@@ -1,3 +1,4 @@
+import { Platform, processColor } from 'react-native';
 import {
   useCallback,
   useEffect,
@@ -48,6 +49,16 @@ type Config = {
   strokeDashoffset: number;
   stroke?: string | number;
 };
+
+// react-native-svg's web setNativeProps only applies an animated `stroke`
+// given as a processed color ({ payload: int32 }) and silently drops plain
+// color strings; native accepts the string. Web runs animated props on the JS
+// thread, so this plain function is safe there; on native it is never
+// captured (see `toWebStroke` below), keeping the worklet closure copyable.
+const processedStroke = (color: string) => ({
+  type: 0,
+  payload: processColor(color),
+});
 
 export const defaultProgressFormatter = (v: number) => {
   'worklet';
@@ -201,6 +212,8 @@ export default function useAnimatedValue({
         : undefined)
   );
 
+  const toWebStroke = Platform.OS === 'web' ? processedStroke : undefined;
+
   const animatedCircleProps = useAnimatedProps(() => {
     const config: Config = {
       strokeDashoffset: getStrokeDashoffset(
@@ -211,7 +224,11 @@ export default function useAnimatedValue({
     };
     const strokeColor = animatedStrokeColor.value;
     if (strokeColor) {
-      config.stroke = strokeColor;
+      // The processed-color object is what react-native-svg's web renderer
+      // expects at runtime; svg's prop types only describe color strings.
+      config.stroke = toWebStroke
+        ? (toWebStroke(strokeColor) as unknown as string)
+        : strokeColor;
     }
     return config;
   });

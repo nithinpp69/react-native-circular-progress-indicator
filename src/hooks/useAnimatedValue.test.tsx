@@ -1,5 +1,5 @@
 import React, { createRef } from 'react';
-import { Platform } from 'react-native';
+import { Platform, processColor } from 'react-native';
 import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { useAnimatedProps } from 'react-native-reanimated';
 
@@ -10,6 +10,7 @@ import { getCircleRadius, getCircumference } from '../utils/circleMath';
 import {
   advance,
   getActiveDashoffset,
+  getActiveStroke,
   getAnimatedTextProps,
 } from '../testUtils';
 import useAnimatedValue, {
@@ -591,5 +592,37 @@ describe('values above maxValue (#121)', () => {
     );
     await advance(600);
     expectOffset(C * 2);
+  });
+});
+
+describe('animated stroke color on web', () => {
+  // react-native-svg's web setNativeProps only applies `stroke` when it is a
+  // processed color object ({ payload: int32 }); a plain color string is
+  // silently dropped, so strokeColorConfig never changed color on web.
+  const config = [
+    { value: 0, color: '#ff0000' },
+    { value: 100, color: '#00ff00' },
+  ];
+
+  it('sends the processed color object on web', async () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    await render(
+      <CircularProgress value={100} duration={500} strokeColorConfig={config} />
+    );
+    await advance(600);
+    const stroke = getActiveStroke(screen) as { type: number; payload: number };
+    expect(stroke).toEqual({
+      type: 0,
+      payload: processColor('rgba(0, 255, 0, 1)'),
+    });
+    jest.restoreAllMocks();
+  });
+
+  it('keeps a plain color string on native', async () => {
+    await render(
+      <CircularProgress value={100} duration={500} strokeColorConfig={config} />
+    );
+    await advance(600);
+    expect(typeof getActiveStroke(screen)).toBe('string');
   });
 });
